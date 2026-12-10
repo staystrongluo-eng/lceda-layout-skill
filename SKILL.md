@@ -1,3 +1,8 @@
+---
+name: lceda-layout-skill
+description: 嘉立创EDA专业版工程级绘板 Skill：器件手册前置提取、四阶段布局布线与几何美学约束（横平竖直/禁穿器件/禁T型走线）、官方 lceda-pro CLI 无头覆铜与严格 DRC 闭环、原生工程质检与 DRC 2 次熔断。
+---
+
 # SKILL: LCEDA 规则驱动 AI 画板全流程规范
 
 ## 1. 定位与边界
@@ -21,24 +26,26 @@
 3. **Phase 2 关键回路与回流规划**：先定器件地孔、换层回流孔（≤1 mm）、功率热回路（SW 铜面积 ≤100 mm²）与 AGND/PGND 分离。
 4. **Phase 3 通道化布线 + 布局联动 + 几何美观铁律**：
    - 按 §5/§5.1 分通道走线，拦截 10 类 AI 烂线反例；受阻时优先微调/旋转非结构件，禁止锁死布局硬绕线。
-   - **正交优先与美观约束**：走线必须横平竖直、整齐成束，**45° 仅用于正交转角过渡**，严禁为追求“最短路径”而拉长距离斜线；尽量避免从贴片电容/电阻焊盘内侧穿线，严禁 T 型走线（T-Junction）与 `<0.5 mm` 碎线段。
-5. **Phase 4 分模块 Rip-up & Reroute 与铺铜**：按“主电源铺满 + 次电源切岛 + 阵列孔直扎”铺铜，`Shift+B` 重建并清零 DRC。
+   - **正交优先与美观约束**：走线必须横平竖直、整齐成束，**45° 仅用于正交转角过渡**，严禁为追求“最短路径”而拉出 `>3.0 mm` 长距离斜线（`RT-11B`）；禁止同层走线穿过贴片电容/电阻等器件本体中心（`RT-33`），严禁 T 型走线（T-Junction）与 `<0.5 mm` 碎线段。
+5. **Phase 4 分模块 Rip-up & Reroute 与铺铜**：按“主电源铺满 + 次电源切岛 + 阵列孔直扎”铺铜，`Shift+B` 或通过 `eda.pcb_PrimitivePour.rebuildAllCopperRegions()` 重建并清零 DRC。
 
 ## 4. 原生质检与局部修复闭环（事后验证）
 
 | 阶段 | 输入 | 动作 | 产出 | 中止条件 |
 |---|---|---|---|---|
 | **P1 读图** | `.eprj3` / `.epru` | `tools/epru_reader.py` 解析为板级图模型，校准内部 `mil` 单位与 `RULE` 单位陷阱 | `board.json` | 解析失败率 > 0 |
-| **P2 评分** | `board.json` + `rules/lceda-rules.yaml` | `tools/route_score.py` 逐图元跑判据 + §5.1 走线代价函数 | `audit.json` + 评审报告 | 命中致命项 |
+| **P2 评分** | `board.json` + `rules/lceda-rules.yaml` | `tools/route_score.py` 逐图元跑判据 + §5.1 走线代价函数（含 `RT-11B` 与 `RT-33`） | `audit.json` + 评审报告 | 命中致命项 |
 | **P3 修复** | `audit.json` + DRC 报告 | `tools/drc_triage.py` + `tools/cli_bridge.py` 聚类批修可确定几何问题 | 修改后的 `.eprj3` 工程 | **连续 2 次修复后 DRC 未下降 → 熔断，回滚并出报告** |
-| **P4 验收** | 修改后工程 + Gerber | 重铺铜、重开验证 0 DRC；重跑 P2 对比分数；`tools/gerber_gate.py` 核验 Gerber 一致性 | `diff.json` + `gerber_gate_report.json` | 分数变差或不一致 → 回滚 |
+| **P4 验收** | 修改后工程 + Gerber | `tools/cli_bridge.py --drc` 无头重铺铜与严格 DRC；重跑 P2 对比分数；`tools/gerber_gate.py` 核验 Gerber 一致性 | `diff.json` + `gerber_gate_report.json` | 分数变差或不一致 → 回滚 |
 
 ## 5. 嘉立创EDA CLI 调用约束
 
 - **已验证 CLI**：`lceda-pro` 4.1.128（参考路径 `D:\app\lceda-pro\lceda-pro.exe`）。
 - **可用子命令**：`doctor` / `open` / `stop` / `session` / `mode` / `invoke` / `functions` / `doc api` / `format validate` / `--mcp`。
-- **关键陷阱**：
-  1. PowerShell 直接调用捕获不到 stdout，必须通过 `| Out-String` 转发（已封装于 `tools/cli_bridge.py`）。
-  2. `open --path` 仅支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`，**不含 `.epro2`**。
-  3. 工程内部坐标与线宽单位均为 **mil**（1 mil = 0.0254 mm）；`RULE` 记录键写 `"unit":"mm"` 实存 `mil`，解析时须强制换算。
-  4. 无头脚本调用必须通过 `invoke --session <id> --code-file <js>` 传入文件，如 `eda.pcb_PrimitivePour.rebuildAllCopperRegions()`、`eda.pcb_Drc.check(true, false, false)`，并在完成后执行 `session close --destroy`。
+- **标准调用入口**：优先直接调用 `python tools/cli_bridge.py --doctor`、`python tools/cli_bridge.py --drc <工程.eprj3> --output cli_drc.json` 或 `--doc-search <关键词>`。
+- **关键实测陷阱（必读）**：
+  1. **无头模式激活 PCB 画布**：`lceda-pro open --headless true` 不会自动打开 PCB 标签页，直接调用覆铜或 DRC 会报错「指定的主题消息在对应的画布内没有相关订阅」；必须先轮询 `eda.dmt_Project.getCurrentProjectInfo()` 就绪，再调用 `eda.dmt_EditorControl.openDocument(pcbUuid)` 并等待画布加载完成（`cli_bridge.py` 已内置自动解析与等待）。
+  2. **Windows PowerShell UTF-8 与 stdout 陷阱**：PowerShell 直接调用捕获不到 stdout，且 `open` 与 `invoke` 存在 GBK/UTF-8 编码差异，必须先设置 `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)` 并通过 `| Out-String` 捕获、按 `bytes` 安全解码（已封装于 `tools/cli_bridge.py`）。
+  3. **BETA 覆铜接口容错**：`eda.pcb_PrimitivePour.rebuildAllCopperRegions()` 目前为官方 BETA 接口，脚本内应包裹 `try/catch` 避免个别覆铜状态异常阻断后续严格 DRC。
+  4. **格式与单位陷阱**：`open --path` 仅支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`，**不含 `.epro2`**；工程内部坐标与线宽单位均为 **mil**（`1 mil = 0.0254 mm`），`RULE` 记录键写 `"unit":"mm"` 实存 `mil`，解析时须强制换算。
+  5. **会话清理**：无头 `invoke` 完成后务必执行 `session close --session <id> --destroy` 释放后台进程（不关闭用户手动打开的可见窗口）。

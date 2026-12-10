@@ -55,11 +55,15 @@
 - **Python 原生工具链分工（补齐官方 DRC 盲区）**：
   - 官方 DRC 仅检查电气/间距/连通性，不检查“拉长斜线、穿电容中心、T 型分叉、碎线段、回流地孔过远”等工程工艺缺陷；因此由 `epru_reader.py` + `route_score.py` 直接解析 `.eprj3` / `.epro2` / `.epru` 进行几何与美学量化评分，并配合 `extract_layout.py`、`drc_triage.py` 与 `gerber_gate.py` 完成全流程闭环。
 
-## 安装
+## 安装（1 分钟接入多宿主）
 
-1. 安装最新版嘉立创EDA专业版（已验证环境：`lceda-pro` 4.1.128，默认参考路径 `D:\app\lceda-pro\lceda-pro.exe`）。
-2. 准备 Python 3 环境（PDF 手册提取需安装 `pypdf`；其余核心解析、评分与 Gerber 校验脚本仅依赖 Python 标准库）。
-3. 将本仓库作为 Agent Skill 加载至你的 Agent 宿主（如 Google Antigravity、Claude Code、Codex、Trae 等），并确认 `python tools/cli_bridge.py --doctor` 返回 `"ok": true`。
+1. **安装最新版嘉立创EDA专业版**：已验证环境 `lceda-pro` 4.1.128（默认参考路径 `D:\app\lceda-pro\lceda-pro.exe`）。
+2. **准备 Python 3 环境**：PDF 手册提取需 `pip install pypdf`；其余核心解析、评分、CLI 桥接与 Gerber 校验脚本均仅依赖 Python 标准库。
+3. **加载为 Agent Skill**（`SKILL.md` 已包含标准 YAML Frontmatter，可被主流宿主自动识别）：
+   - **Claude Code**：克隆到 `~/.claude/skills/lceda-layout-skill`（或当前项目 `.claude/skills/lceda-layout-skill`）。
+   - **Codex / OpenClaw**：克隆到 `~/.codex/skills/lceda-layout-skill`（或工作区 `.agents/skills/lceda-layout-skill`）。
+   - **Google Antigravity / Trae**：在对应工作区或全局 Skill 目录中导入本仓库根目录即可。
+   - **环境自检**：运行 `python tools/cli_bridge.py --doctor`，确认返回 `"ok": true`。
 
 ## 使用方法：发给 AI 的实战绘板提示词
 
