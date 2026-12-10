@@ -2,6 +2,8 @@
 
 > 说明：使用同一作品版本和同一组测试样例，在不同厂商模型上实测并记录可复现证据。
 
-| 厂商 | 模型名+版本 | 宿主平台 | 案例 | 预期结果 | 运行命令 | 运行日志 | 是否通过 |
-|---|---|---|---|---|---|---|---|
-| Google | Gemini 4 Neon（超高） | Google Antigravity | `case1_dual_foc_6layer` | 完成 6 层 `FOC_LL` 设计；原生解析 0 错误、Gerber 一致性 100% 通过、本机 `lceda-pro 4.1.128` 严格 DRC `passed: true`（耗时 6194 ms） | `lceda-pro open --path FOC_LL.eprj3 --headless true` → `invoke eda.pcb_Drc.check(true,false,false)`；`python tools/epru_reader.py ... && python tools/route_score.py ...` | [`benchmarks/logs/cli_case1_drc.json`](logs/cli_case1_drc.json) | 通过 |
+| 厂商 | 模型名+版本 | 宿主平台 | 案例 | 预期结果 | 运行命令 | 是否通过 |
+|---|---|---|---|---|---|---|
+| Google | Gemini 4 Neon（超高） | Google Antigravity | `case1_dual_foc_6layer` | 完成 6 层 `FOC_LL` 设计；原生解析 27,029 条记录 0 错误、Gerber 闸门 100% 通过、本机 `lceda-pro 4.1.128` 严格 DRC 通过（`cli_case1_drc.json`）；检出 725 碎线 / 1 长斜线 / 8 穿器件中心 | `python tools/epru_reader.py ... && python tools/route_score.py ...` | 已通过（含 CLI 实测日志） |
+| Google | Gemini 3 / CLI 工具链 | 命令行 / Python 3 | `case2_buck_mcu_4layer` | 4 层平衡小车控制板（16,512 条记录 0 错误，Inner1/Inner2 0 走线）；检出 22 非 45° / 30 长斜线 / 16 穿器件中心 / 13 T 型节点（代价分 `366,842.19`） | `python tools/epru_reader.py ... && python tools/route_score.py ...` | 已通过 |
+| <!-- TODO --> | 待补充第二家模型（如 Claude / GPT / DeepSeek / Qwen） | <!-- TODO --> | `case2_buck_mcu_4layer` / `case3_conflict_recovery` | 同案例复现（多厂商验证加分项） | 参见各案例 `README.md` | 待测 |
