@@ -8,7 +8,9 @@
 
 本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、四阶段布局布线闭环、反例拦截、电源地铺铜范式与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
 
-## 实测工程效果展示（Case 1：6 层双路 FOC 板 `FOC_LL v1.0`）
+## 实测工程效果展示
+
+### Case 1：6 层双路 FOC 板（`FOC_LL v1.0`）
 
 <table>
   <tr>
@@ -20,6 +22,21 @@
     <td width="33%" align="center"><img src="docs/images/case1_foc_3d_top.png" alt="FOC_LL 3D Top" width="100%" /></td>
     <td width="33%" align="center"><img src="docs/images/case1_foc_3d_bottom.png" alt="FOC_LL 3D Bottom" width="100%" /></td>
     <td width="33%" align="center"><img src="docs/images/case1_foc_pcb_layout.png" alt="FOC_LL 2D Layout" width="100%" /></td>
+  </tr>
+</table>
+
+### Case 2：4 层平衡小车 AI 控制板（`AI HEAD v1.1`）
+
+<table>
+  <tr>
+    <th width="33%" align="center">3D 顶层渲染（ESP32-S3 + 音频/屏/摄像头）</th>
+    <th width="33%" align="center">3D 底层渲染（磁吸 Dock + 阻容布局）</th>
+    <th width="33%" align="center">2D 顶层走线与 4 层铺铜</th>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/case2_car_3d_top.png" alt="Case 2 3D Top" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case2_car_3d_bottom.png" alt="Case 2 3D Bottom" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case2_car_pcb_layout.png" alt="Case 2 2D Layout" width="100%" /></td>
   </tr>
 </table>
 
