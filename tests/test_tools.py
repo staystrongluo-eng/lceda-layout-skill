@@ -93,6 +93,32 @@ class TestCliBridgeAndDatasheet(unittest.TestCase):
         res = extract_layout.map_to_measurable_criteria([], doc_name="empty.pdf")
         self.assertEqual(res["status"], "blocked")
 
+    def test_datasheet_chinese_layout_guidelines_extraction(self):
+        pages = [
+            "7.4.1 布局指南\n"
+            "• 输入电容器和输出电容器应放置在尽可能靠近器件的位置。\n"
+            "• SW 布线应尽可能短且宽，从而最大限度地减小辐射发射。\n"
+            "• 不允许开关电流在器件下流过。\n"
+        ]
+        entries = extract_layout.extract_layout_from_pages(pages)
+        types = {e["type"] for e in entries}
+        self.assertEqual(len(entries), 3)
+        self.assertEqual(types, {"位置", "形状", "层"})
+
+    def test_datasheet_english_layout_guide_multiline_callout(self):
+        pages = [
+            "LAYOUT GUIDE\n"
+            "Keep the path short\n"
+            "and wide for low\n"
+            "resistance\n"
+            "Cin as close as\n"
+            "possible to VIN\n"
+        ]
+        entries = extract_layout.extract_layout_from_pages(pages)
+        self.assertGreaterEqual(len(entries), 2)
+        self.assertTrue(any(e["type"] == "位置" for e in entries))
+        self.assertTrue(any(e["type"] == "形状" for e in entries))
+
 
 class TestGerberGateReport(unittest.TestCase):
     def test_case1_gerber_gate_passed(self):
