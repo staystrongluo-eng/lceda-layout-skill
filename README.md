@@ -8,6 +8,12 @@
 
 本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、四阶段布局布线闭环、反例拦截、电源地铺铜范式与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
 
+## 实测工程效果展示（Case 1：6 层双路 FOC 板 `FOC_LL v1.0`）
+
+| 3D 顶层渲染（双路驱动 + 功率区） | 3D 底层渲染（STM32G474 主控面） | 2D 顶层走线与 6 层分区铺铜 |
+| :---: | :---: | :---: |
+| ![FOC_LL 3D Top](docs/images/case1_foc_3d_top.jpg) | ![FOC_LL 3D Bottom](docs/images/case1_foc_3d_bottom.jpg) | ![FOC_LL 2D Layout](docs/images/case1_foc_pcb_layout.jpg) |
+
 ## 官方 CLI 接入与职责分工
 
 本 Skill 已通过 [`tools/cli_bridge.py`](tools/cli_bridge.py) 接入立创EDA专业版官方 CLI（已实测环境：`lceda-pro 4.1.128`），严格遵循官方 `cli-for-ai` 会话生命周期，并与 Python 原生几何质检形成互补：
