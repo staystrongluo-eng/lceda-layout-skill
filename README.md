@@ -17,9 +17,9 @@
     <th width="33%" align="center">2D 顶层走线与 6 层分区铺铜</th>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="docs/images/case1_foc_3d_top.jpg" alt="FOC_LL 3D Top" width="100%" /></td>
-    <td width="33%" align="center"><img src="docs/images/case1_foc_3d_bottom.jpg" alt="FOC_LL 3D Bottom" width="100%" /></td>
-    <td width="33%" align="center"><img src="docs/images/case1_foc_pcb_layout.jpg" alt="FOC_LL 2D Layout" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case1_foc_3d_top.png" alt="FOC_LL 3D Top" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case1_foc_3d_bottom.png" alt="FOC_LL 3D Bottom" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case1_foc_pcb_layout.png" alt="FOC_LL 2D Layout" width="100%" /></td>
   </tr>
 </table>
 
