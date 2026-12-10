@@ -10,9 +10,18 @@
 
 ## 实测工程效果展示（Case 1：6 层双路 FOC 板 `FOC_LL v1.0`）
 
-| 3D 顶层渲染（双路驱动 + 功率区） | 3D 底层渲染（STM32G474 主控面） | 2D 顶层走线与 6 层分区铺铜 |
-| :---: | :---: | :---: |
-| ![FOC_LL 3D Top](docs/images/case1_foc_3d_top.jpg) | ![FOC_LL 3D Bottom](docs/images/case1_foc_3d_bottom.jpg) | ![FOC_LL 2D Layout](docs/images/case1_foc_pcb_layout.jpg) |
+<table>
+  <tr>
+    <th width="33%" align="center">3D 顶层渲染（双路驱动 + 功率区）</th>
+    <th width="33%" align="center">3D 底层渲染（STM32G474 主控面）</th>
+    <th width="33%" align="center">2D 顶层走线与 6 层分区铺铜</th>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/case1_foc_3d_top.jpg" alt="FOC_LL 3D Top" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case1_foc_3d_bottom.jpg" alt="FOC_LL 3D Bottom" width="100%" /></td>
+    <td width="33%" align="center"><img src="docs/images/case1_foc_pcb_layout.jpg" alt="FOC_LL 2D Layout" width="100%" /></td>
+  </tr>
+</table>
 
 ## 官方 CLI 接入与职责分工
 
