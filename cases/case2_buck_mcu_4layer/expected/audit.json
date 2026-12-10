@@ -1,0 +1,166 @@
+{
+  "source_file": "ProPrj_平衡小车AI控制板_2026-12-10.epro2",
+  "metrics": {
+    "total_lines": 1171,
+    "total_length_mm": 1692.19,
+    "avg_segment_mm": 1.45,
+    "layer_distribution": {
+      "Top Layer": {
+        "count": 615,
+        "length_mm": 822.08
+      },
+      "Bottom Layer": {
+        "count": 556,
+        "length_mm": 870.06
+      }
+    },
+    "non_45_segment_count": 22,
+    "non_45_ratio_pct": 1.88,
+    "fragment_lt_0_5mm_count": 326,
+    "fragment_ratio_pct": 27.84,
+    "fragment_length_mm": 84.77,
+    "fragment_length_ratio_pct": 5.01,
+    "bends_45_count": 742,
+    "bends_90_count": 25,
+    "bends_acute_foldback_count": 8,
+    "t_junction_node_count": 13,
+    "noise_vertex_count": 748,
+    "non_gnd_via_count": 168,
+    "return_via_le_1mm_count": 44,
+    "return_via_le_1mm_pct": 26.19,
+    "agnd_segment_count": 0,
+    "pgnd_segment_count": 0
+  },
+  "cost_score": {
+    "total": 357542.19,
+    "breakdown": {
+      "length_mm_x1": 1692.19,
+      "fatal_angles_x500": 27500,
+      "bends_x50": 38750,
+      "fragments_x200": 65200,
+      "noise_vertices_x300": 224400
+    }
+  },
+  "violations_sample": {
+    "non_45_segments": [
+      {
+        "id": "6e1fad57f6c92939",
+        "net": "VSYS",
+        "angle_deg": 153.38,
+        "length_mm": 0.1117
+      },
+      {
+        "id": "37cffbe15c933412",
+        "net": "$1N688",
+        "angle_deg": 91.94,
+        "length_mm": 1.6019
+      },
+      {
+        "id": "0471097e3a53ec7a",
+        "net": "USB_DN",
+        "angle_deg": 139.63,
+        "length_mm": 0.2624
+      },
+      {
+        "id": "fdc8cb60fd8bbff8",
+        "net": "USB_DN",
+        "angle_deg": 40.33,
+        "length_mm": 0.2626
+      },
+      {
+        "id": "17d775a139fb53fc",
+        "net": "ES_VMID",
+        "angle_deg": 87.27,
+        "length_mm": 0.3995
+      },
+      {
+        "id": "953b568124ec7eb7",
+        "net": "I2C_SDA",
+        "angle_deg": 157.61,
+        "length_mm": 0.1841
+      },
+      {
+        "id": "16c58e36ad5ceafa",
+        "net": "LCD_CS",
+        "angle_deg": 88.63,
+        "length_mm": 0.2551
+      },
+      {
+        "id": "61e7fea6f622d484",
+        "net": "GND",
+        "angle_deg": 4.15,
+        "length_mm": 0.8323
+      },
+      {
+        "id": "afc9b2dd174fa523",
+        "net": "GND",
+        "angle_deg": 94.48,
+        "length_mm": 1.0902
+      },
+      {
+        "id": "0275da7abebf0eb6",
+        "net": "3V3",
+        "angle_deg": 96.4,
+        "length_mm": 0.9066
+      }
+    ],
+    "acute_foldbacks": [
+      {
+        "net": "I2C_SCL",
+        "layer": "Top Layer",
+        "xy_mm": [-24.24, 2.86],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [0.3, 2.2063]
+      },
+      {
+        "net": "CAM_1V2",
+        "layer": "Bottom Layer",
+        "xy_mm": [-1.4, -6.101],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [1.1989, 0.7057]
+      },
+      {
+        "net": "$3N463",
+        "layer": "Bottom Layer",
+        "xy_mm": [12.355, -13.2],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [0.0531, 1.0112]
+      },
+      {
+        "net": "BAT_ADC",
+        "layer": "Bottom Layer",
+        "xy_mm": [18.153, 8.199],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [1.7981, 0.9519]
+      },
+      {
+        "net": "ESP_EN",
+        "layer": "Bottom Layer",
+        "xy_mm": [-24.953, 5.601],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [0.146, 2.332]
+      },
+      {
+        "net": "POGO_RX",
+        "layer": "Top Layer",
+        "xy_mm": [0.95, 2.85],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [2.2992, 0.4244]
+      },
+      {
+        "net": "GND",
+        "layer": "Top Layer",
+        "xy_mm": [-9.35, -13.325],
+        "turn_deg": 155.18,
+        "seg_lengths_mm": [1.849, 2.0547]
+      },
+      {
+        "net": "DOCK_DET",
+        "layer": "Bottom Layer",
+        "xy_mm": [2.647, -5.4],
+        "turn_deg": 135.0,
+        "seg_lengths_mm": [1.8011, 1.0606]
+      }
+    ]
+  }
+}
