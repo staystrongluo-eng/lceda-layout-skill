@@ -4,7 +4,20 @@
 
 ## 一句话定位
 
-本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**：把资深工程师的布板 SOP（器件手册前置提取、四阶段布局布线闭环、反例拦截、电源地铺铜范式与 DRC 2 次熔断）编译为 AI 可执行的工程约束与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
+本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、四阶段布局布线闭环、反例拦截、电源地铺铜范式与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
+
+## 官方 CLI 接入与职责分工
+
+本 Skill 已通过 [`tools/cli_bridge.py`](tools/cli_bridge.py) 接入立创EDA专业版官方 CLI（已实测环境：`lceda-pro 4.1.128`），严格遵循官方 `cli-for-ai` 会话生命周期，并与 Python 原生几何质检形成互补：
+
+- **官方 `lceda-pro` CLI 闭环（`tools/cli_bridge.py`）**：
+  1. `lceda-pro doctor`：检查本机 CLI 桥接状态与版本（Windows PowerShell 自动通过 `| Out-String` 捕获输出）。
+  2. `lceda-pro open --headless true --path <工程.eprj3>`：无头打开工程并获取 `sessionId`（显式拦截不受支持的 `.epro2`）。
+  3. `lceda-pro invoke --session <id> --code-file <js>`：在编辑器内核中执行 `eda.pcb_PrimitivePour.rebuildAllCopperRegions()` 重建全部覆铜，并调用 `eda.pcb_Drc.check(true, false, false)` / `checkDetailed()` 执行官方严格 DRC。
+  4. `lceda-pro session close --session <id> --destroy`：任务结束后自动清理无头会话，不干扰用户可见窗口。
+  - **本机实测证据**：Case 1 已通过官方 CLI 严格 DRC 校验（[`benchmarks/logs/cli_case1_drc.json`](benchmarks/logs/cli_case1_drc.json)，`passed: true`，耗时 `6194 ms`）。
+- **Python 原生工具链分工（补齐官方 DRC 盲区）**：
+  - 官方 DRC 仅检查电气/间距/连通性，不检查“拉长斜线、穿电容中心、T 型分叉、碎线段、回流地孔过远”等工程工艺缺陷；因此由 `epru_reader.py` + `route_score.py` 直接解析 `.eprj3` / `.epro2` / `.epru` 进行几何与美学量化评分，并配合 `extract_layout.py`、`drc_triage.py` 与 `gerber_gate.py` 完成全流程闭环。
 
 ## 安装
 
@@ -36,31 +49,37 @@
 
 ## 运行命令
 
-> 说明：`lceda-pro open --path` 支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`（**不含 `.epro2`**）。只读解析可直接读取 `.epro2` / `.epru`，写回与 DRC 核验须使用 `.eprj3`。
+> 说明：`lceda-pro open --path` 支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`（**不含 `.epro2`**）。只读解析可直接读取 `.epro2` / `.epru`，写回与官方 CLI DRC 核验须使用 `.eprj3`。
 
 ```bash
-# 器件手册前置提取：从官方 PDF 抽取 Layout Guidelines 与毫米级判据
+# 0. 官方 CLI 自检与无头覆铜+严格 DRC 闭环（需本机安装 lceda-pro 4.1.128+）
+python -c "from pathlib import Path; from tools.cli_bridge import check_cli_health, run_drc_and_repour; cli = Path(r'D:\app\lceda-pro\lceda-pro.exe'); print(check_cli_health(cli)); print(run_drc_and_repour(cli, Path(r'<工程文件路径>.eprj3')))"
+
+# 1. 器件手册前置提取：从官方 PDF 抽取 Layout Guidelines 与毫米级判据
 python tools/extract_layout.py --pdf <官方手册.pdf> --output layout_guide.json
 
-# P1 读图：解析原生工程为板级图模型 board.json（自动校准 RULE mil/mm 单位陷阱）
+# 2. P1 读图：解析原生工程为板级图模型 board.json（自动校准 RULE mil/mm 单位陷阱）
 python tools/epru_reader.py --input <工程文件路径> --output board.json
 
-# P2 评分：逐图元跑判据与 §5.1 走线代价函数
+# 3. P2 评分：逐图元跑判据与 §5.1 走线代价函数（含 RT-11B 长斜线与 RT-33 穿器件中心检测）
 python tools/route_score.py --board board.json --rules rules/lceda-rules.yaml --output audit.json
 
-# P3 熔断与聚类：DRC 去重聚类 + 连续 2 次未下降熔断回滚
+# 4. P3 熔断与聚类：DRC 去重聚类 + 连续 2 次未下降熔断回滚
 python tools/drc_triage.py --violations <drc.json> --history 4,4,4 --output triage_report.json
 
-# P4 交付物一致性闸门：Gerber 与原生工程一致性校验
+# 5. P4 交付物一致性闸门：Gerber 与原生工程一致性校验
 python tools/gerber_gate.py --board board.json --gerber <gerber.zip> --output gerber_gate_report.json
+
+# 6. 运行全部自动化单元测试（12 项）
+python -m unittest discover -s tests -v
 ```
 
 ## 3 个测试案例与预期结果
 
 | 案例目录 | 定位 | 预期结果 |
 |---|---|---|
-| `cases/case1_dual_foc_6layer/` | 真实已打样 6 层双路 FOC 板（`FOC_LL`，62.00 × 42.00 mm，由 Gemini 4 Neon 超高 + Google Antigravity 完成设计） | 原生解析 27,029 条记录 0 错误；检出 725 段 `<0.5 mm` 碎线段、48 处 90° 拐角与 12 处锐角回折；Gerber 闸门 100% 一致通过；本机 `lceda-pro 4.1.128` 严格 DRC 通过（`cli_case1_drc.json`） |
-| `cases/case2_buck_mcu_4layer/` | 4 层 ESP32-S3 + SY8089AAAC 平衡小车 AI 控制板（`64.00 × 39.20 mm`） | 原生解析 16,512 条记录 0 错误，Inner1/Inner2 信号线为 0（符合 `RT-04`）；检出 22 段非 45° 走线、326 段 `<0.5 mm` 碎线、25 处 90° 拐角与 13 个 T 型节点，综合代价分 `357,542.19` |
+| `cases/case1_dual_foc_6layer/` | 真实已打样 6 层双路 FOC 板（`FOC_LL`，62.00 × 42.00 mm，由 Gemini 4 Neon 超高 + Google Antigravity 完成设计） | 原生解析 27,029 条记录 0 错误；检出 725 段 `<0.5 mm` 碎线段、48 处 90° 拐角、12 处锐角回折、1 段 `>3 mm` 长斜线与 8 处穿器件中心（代价分 `656,534.5`）；Gerber 闸门 100% 一致通过；本机 `lceda-pro 4.1.128` 严格 DRC 通过（`cli_case1_drc.json`） |
+| `cases/case2_buck_mcu_4layer/` | 4 层 ESP32-S3 + SY8089AAAC 平衡小车 AI 控制板（`64.00 × 39.20 mm`） | 原生解析 16,512 条记录 0 错误，Inner1/Inner2 信号线为 0（符合 `RT-04`）；检出 22 段非 45° 走线、30 段 `>3 mm` 长斜线、16 处穿器件中心、326 段 `<0.5 mm` 碎线、25 处 90° 拐角与 13 个 T 型节点，综合代价分 `366,842.19` |
 | `cases/case3_conflict_recovery/` | DRC 拥堵聚类与 2 次熔断恢复用例 | 5 条违规去重为 4 条、识别拥堵区并标记 `rip_up_and_reroute`，迭代 `4→4→4` 触发熔断回滚（已实测产出 `triage_breaker_report.json`） |
 
 ## 验收与实测
