@@ -1,0 +1,106 @@
+"""自动化单元测试：覆盖 epru_reader、route_score、drc_triage、cli_bridge、extract_layout 与 gerber_gate。"""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import cli_bridge
+import drc_triage
+import epru_reader
+import extract_layout
+import route_score
+
+
+class TestEpruUnitConversion(unittest.TestCase):
+    def test_rule_unit_trap_conversion(self):
+        # RULE 字段写着 unit="mm"，但实际数值为 mil（11.811 mil = 0.300 mm）
+        sample = {"unit": "mm", "holeClearance": 11.811, "minRadius": 9.8425, "layerId": 1}
+        converted = epru_reader._convert_rule_values_from_mil(sample)
+        self.assertAlmostEqual(converted["holeClearance"], 0.3, places=3)
+        self.assertAlmostEqual(converted["minRadius"], 0.25, places=3)
+        self.assertEqual(converted["layerId"], 1)
+
+    def test_case1_expected_board_json_integrity(self):
+        board_path = ROOT / "cases/case1_dual_foc_6layer/expected/board.json"
+        board = json.loads(board_path.read_text(encoding="utf-8"))
+        self.assertEqual(board["parse_stats"]["parse_errors"], 0)
+        self.assertEqual(board["summary"]["component_count"], 133)
+        self.assertEqual(board["summary"]["line_count"], 1834)
+        self.assertEqual(board["summary"]["via_count"], 364)
+        self.assertAlmostEqual(board["board_outline_mm"]["width_mm"], 62.0, places=2)
+        self.assertAlmostEqual(board["board_outline_mm"]["height_mm"], 42.0, places=2)
+
+
+class TestRouteScore(unittest.TestCase):
+    def test_load_rules_and_evaluate_case1(self):
+        board = json.loads((ROOT / "cases/case1_dual_foc_6layer/expected/board.json").read_text(encoding="utf-8"))
+        rules = route_score.load_rules_yaml(ROOT / "rules/lceda-rules.yaml")
+        audit = route_score.evaluate_board(board, rules)
+        m = audit["metrics"]
+        self.assertEqual(m["total_lines"], 1834)
+        self.assertEqual(m["non_45_segment_count"], 0)
+        self.assertEqual(m["fragment_lt_0_5mm_count"], 725)
+        self.assertGreater(audit["cost_score"]["total"], 0)
+
+    def test_compare_audits_detects_regression(self):
+        before = {"cost_score": {"total": 1000.0}}
+        better = {"cost_score": {"total": 800.0}}
+        worse = {"cost_score": {"total": 1200.0}}
+        self.assertTrue(route_score.compare_audits(before, better)["improved"])
+        self.assertTrue(route_score.compare_audits(before, worse)["rollback_required"])
+
+
+class TestDrcTriageAndCircuitBreaker(unittest.TestCase):
+    def test_circuit_breaker_triggers(self):
+        self.assertFalse(drc_triage.should_trip_circuit_breaker([10]))
+        self.assertFalse(drc_triage.should_trip_circuit_breaker([10, 6]))
+        self.assertTrue(drc_triage.should_trip_circuit_breaker([10, 12]))      # 反弹立即熔断
+        self.assertTrue(drc_triage.should_trip_circuit_breaker([4, 4, 4]))     # 连续2次未降熔断
+        self.assertFalse(drc_triage.should_trip_circuit_breaker([4, 2, 0]))    # 正常清零
+
+    def test_case3_clustering_and_rollback(self):
+        sample_path = ROOT / "cases/case3_conflict_recovery/input/sample_drc_violations.json"
+        raw = json.loads(sample_path.read_text(encoding="utf-8"))["violations"]
+        triage = drc_triage.cluster_drc_violations(raw)
+        self.assertEqual(triage["raw_count"], 5)
+        self.assertEqual(triage["deduped_count"], 4)
+        self.assertEqual(len(triage["congested_zones"]), 1)
+
+        with tempfile.TemporaryDirectory() as td:
+            dummy = Path(td) / "demo.eprj3"
+            dummy.write_text("original", encoding="utf-8")
+            tx = drc_triage.apply_transactional_fix(
+                dummy,
+                [4, 4, 4],
+                fix_callback=lambda _: dummy.write_text("mutated", encoding="utf-8"),
+            )
+            self.assertTrue(tx["circuit_breaker_tripped"])
+            self.assertTrue(tx["rolled_back"])
+            self.assertEqual(dummy.read_text(encoding="utf-8"), "original")
+
+
+class TestCliBridgeAndDatasheet(unittest.TestCase):
+    def test_open_project_rejects_epro2(self):
+        with self.assertRaises(ValueError):
+            cli_bridge.open_project(Path("lceda-pro.exe"), Path("FOC_LL.epro2"))
+
+    def test_datasheet_missing_layout_marks_blocked(self):
+        res = extract_layout.map_to_measurable_criteria([], doc_name="empty.pdf")
+        self.assertEqual(res["status"], "blocked")
+
+
+class TestGerberGateReport(unittest.TestCase):
+    def test_case1_gerber_gate_passed(self):
+        report_path = ROOT / "cases/case1_dual_foc_6layer/expected/gerber_gate_report.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["checks"]["via_drills"]["gerber_via_drl_hits"], 364)
+
+
+if __name__ == "__main__":
+    unittest.main()
