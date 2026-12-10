@@ -1,0 +1,97 @@
+# 机器可读 PCB 工程规范判据骨架
+# 说明：
+# - 工程内部坐标与线宽单位为 mil（1 mil = 0.0254 mm）。
+# - 注意 RULE 记录键写着 "unit":"mm"，但数值实际是 mil，解析层须先统一换算为 mm 再比对。
+# - 所有条目当前均为骨架占位（status: todo），待作者逐条核实并启用。
+
+version: "0.1.0-draft"
+source_doc: "rules/LCEDA-RULES.md"
+
+rules:
+  - id: "RT-11"
+    判据: "严禁 90° 直角、小于 90° 锐角与非 45° 任意斜角走线"
+    单位: "deg"
+    阈值: "TODO"
+    证据字段: "lines[].angle_deg"
+    来源§: "§5 RT-11 / RT-20"
+    status: todo
+
+  - id: "RT-23"
+    判据: "同一网络在同一层禁止并行冗余走线（间距 < 2W）"
+    单位: "W"
+    阈值: "TODO"
+    证据字段: "lines[].net, lines[].layer, lines[].segments"
+    来源§: "§5 RT-23"
+    status: todo
+
+  - id: "RT-25"
+    判据: "消除相邻折点间距过小的噪声折点与超标拐点密度"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "lines[].vertices"
+    来源§: "§5 RT-25"
+    status: todo
+
+  - id: "RT-26"
+    判据: "禁止高度小于线宽的小台阶与碎片短段（< 0.5 mm）"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "lines[].length_mm, lines[].step_height_mm"
+    来源§: "§5 RT-26"
+    status: todo
+
+  - id: "RT-31"
+    判据: "单条信号线整体拐点数上限"
+    单位: "count"
+    阈值: "TODO"
+    证据字段: "nets[].bend_count"
+    来源§: "§5.1 RT-31"
+    status: todo
+
+  - id: "RT-32"
+    判据: "禁止焊盘长边垂直 T 字形引出，须沿长轴短边中心引出"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "pads[].exit_vector, lines[]"
+    来源§: "§5.1 RT-32"
+    status: todo
+
+  - id: "RT-33"
+    判据: "禁止 0402/0603 阻容及去耦电容两焊盘间同层穿线，禁止过孔压器件本体/丝印框"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "components[], pads[], lines[], vias[]"
+    来源§: "§5.1 RT-33"
+    status: todo
+
+  - id: "PL-22"
+    判据: "相邻器件丝印外框禁止重叠"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "components[].silkscreen_bbox"
+    来源§: "§4 PL-22"
+    status: todo
+
+  - id: "PW-08"
+    判据: "同层电源与 GND 净距及过孔孔壁间距硬约束"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "nets[].class, lines[], pours[], vias[]"
+    来源§: "§2 / §7 PW-08"
+    status: todo
+
+  - id: "L18"
+    判据: "信号换层处最近回流地孔距离约束"
+    单位: "mm"
+    阈值: "TODO"
+    证据字段: "vias[].net, vias[].xy_mm"
+    来源§: "§10 L18"
+    status: todo
+
+  - id: "DRC-BREAKER"
+    判据: "连续 2 次修复后 DRC 未下降则触发熔断并回滚"
+    单位: "attempts"
+    阈值: "TODO"
+    证据字段: "drc_history[].violation_count"
+    来源§: "§11.1"
+    status: todo
