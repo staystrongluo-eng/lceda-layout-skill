@@ -116,6 +116,25 @@ class TestCliBridgeAndDatasheet(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli_bridge.open_project(Path("lceda-pro.exe"), Path("FOC_LL.epro2"))
 
+    def test_open_project_rejects_missing_eprj3(self):
+        with self.assertRaises(FileNotFoundError):
+            cli_bridge.open_project(Path("lceda-pro.exe"), Path("nonexistent_demo.eprj3"))
+
+    def test_extract_first_pcb_uuid_and_js_builder(self):
+        with tempfile.TemporaryDirectory() as td:
+            eprj = Path(td) / "demo.eprj3"
+            eprj.write_text(
+                json.dumps({"profile": {"pcbs": {"5e54e03f8ccaa776": {"uuid": "5e54e03f8ccaa776", "title": "PCB1"}}}}),
+                encoding="utf-8",
+            )
+            pcb_uuid = cli_bridge.extract_first_pcb_uuid(eprj)
+            self.assertEqual(pcb_uuid, "5e54e03f8ccaa776")
+            js = cli_bridge.build_repour_and_drc_js(fallback_pcb_uuid=pcb_uuid, wait_ms=3000)
+            self.assertIn("eda.dmt_Project.getCurrentProjectInfo()", js)
+            self.assertIn("eda.dmt_EditorControl.openDocument(pcbUuid)", js)
+            self.assertIn('"5e54e03f8ccaa776"', js)
+            self.assertIn("3000", js)
+
     def test_datasheet_missing_layout_marks_blocked(self):
         res = extract_layout.map_to_measurable_criteria([], doc_name="empty.pdf")
         self.assertEqual(res["status"], "blocked")
