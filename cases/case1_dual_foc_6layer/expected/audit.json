@@ -24,6 +24,8 @@
     },
     "non_45_segment_count": 0,
     "non_45_ratio_pct": 0.0,
+    "long_diagonal_gt_3mm_count": 1,
+    "component_passthrough_count": 8,
     "fragment_lt_0_5mm_count": 725,
     "fragment_ratio_pct": 39.53,
     "fragment_length_mm": 222.01,
@@ -40,17 +42,102 @@
     "pgnd_segment_count": 129
   },
   "cost_score": {
-    "total": 653984.5,
+    "total": 656534.5,
     "breakdown": {
       "length_mm_x1": 2784.5,
       "fatal_angles_x500": 30000,
       "bends_x50": 68200,
       "fragments_x200": 145000,
-      "noise_vertices_x300": 408000
+      "noise_vertices_x300": 408000,
+      "long_diagonals_x150": 150,
+      "component_passthroughs_x300": 2400
     }
   },
   "violations_sample": {
     "non_45_segments": [],
+    "long_diagonal_segments": [
+      {
+        "id": "5bd99643f5f4fa6f",
+        "net": "M1_PWM_C",
+        "layer": "Bottom Layer",
+        "angle_deg": 45.0,
+        "length_mm": 3.448
+      }
+    ],
+    "component_passthroughs": [
+      {
+        "component": "UART_4P",
+        "component_id": "a48c5c94dc6ccd2e",
+        "layer": "Top Layer",
+        "line_id": "2786235dbb497ee1",
+        "net": "$4N675",
+        "center_dist_mm": 0.013,
+        "line_length_mm": 4.17
+      },
+      {
+        "component": "LED2_R",
+        "component_id": "dead2d11d8bc6a7e",
+        "layer": "Top Layer",
+        "line_id": "0485c30c8a544c73",
+        "net": "ENC1_SDA",
+        "center_dist_mm": 0.217,
+        "line_length_mm": 4.07
+      },
+      {
+        "component": "8MHz",
+        "component_id": "8d1698ba8e9e6e9e",
+        "layer": "Bottom Layer",
+        "line_id": "bfb763164f251248",
+        "net": "GND",
+        "center_dist_mm": 0.001,
+        "line_length_mm": 1.19
+      },
+      {
+        "component": "12V",
+        "component_id": "0956f6a1c6493f64",
+        "layer": "Top Layer",
+        "line_id": "4cd1842f2edda05d",
+        "net": "M0_NRESET",
+        "center_dist_mm": 0.315,
+        "line_length_mm": 2.18
+      },
+      {
+        "component": "SGM321",
+        "component_id": "f81079f88067eeb5",
+        "layer": "Bottom Layer",
+        "line_id": "fa24e8cdbf8ec909",
+        "net": "AGND",
+        "center_dist_mm": 0.0,
+        "line_length_mm": 3.08
+      },
+      {
+        "component": "BOOT0",
+        "component_id": "c1e7e6a9c1f3f18f",
+        "layer": "Top Layer",
+        "line_id": "bb8194f447afe3eb",
+        "net": "ENC0_SCL",
+        "center_dist_mm": 0.127,
+        "line_length_mm": 2.59
+      },
+      {
+        "component": "KEY1",
+        "component_id": "e0dd8089566b955a",
+        "layer": "Top Layer",
+        "line_id": "b0bd4fc500025f29",
+        "net": "LED_1",
+        "center_dist_mm": 0.065,
+        "line_length_mm": 3.73
+      },
+      {
+        "component": "LED1_B",
+        "component_id": "3f3e467e5d954826",
+        "layer": "Top Layer",
+        "line_id": "798c155c174f5b42",
+        "net": "UART_RX",
+        "center_dist_mm": 0.116,
+        "line_length_mm": 1.91
+      }
+    ],
     "acute_foldbacks": [
       {
         "net": "GND",

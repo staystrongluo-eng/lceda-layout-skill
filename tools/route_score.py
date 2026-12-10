@@ -26,6 +26,30 @@ def _is_standard_angle(angle_deg: float, tol_deg: float = 1.0) -> bool:
     return False
 
 
+def _is_diagonal_45(angle_deg: float, tol_deg: float = 1.0) -> bool:
+    """检查线段是否为 45° 或 135° 斜线段。"""
+    return abs(angle_deg - 45.0) <= tol_deg or abs(angle_deg - 135.0) <= tol_deg
+
+
+def _point_to_segment_dist(
+    px: float,
+    py: float,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+) -> Tuple[float, float]:
+    """返回点 (px, py) 到线段 (x1,y1)-(x2,y2) 的最近距离及投影比例 t∈[0,1]。"""
+    dx, dy = x2 - x1, y2 - y1
+    len2 = dx * dx + dy * dy
+    if len2 < 1e-12:
+        return math.hypot(px - x1, py - y1), 0.0
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / len2))
+    proj_x = x1 + t * dx
+    proj_y = y1 + t * dy
+    return math.hypot(px - proj_x, py - proj_y), t
+
+
 def _turn_angle_deg(v1: Tuple[float, float], v2: Tuple[float, float]) -> float:
     """计算连续两段同向向量之间的转角（0°=共线直行，45°=标准拐角，90°=直角，>90°=锐角折返）。"""
     m1 = math.hypot(*v1)
@@ -69,16 +93,20 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
     """对板级图模型逐图元运行判据与 §5.1 走线代价函数。"""
     rule_map = rules.get("rules", {})
     angle_tol = float(rule_map.get("RT-11", {}).get("阈值", 1.0))
+    long_diag_thresh = float(rule_map.get("RT-11B", {}).get("阈值", 3.0))
     frag_thresh = float(rule_map.get("RT-26", {}).get("阈值", 0.5))
     noise_dist = float(rule_map.get("RT-25", {}).get("阈值", 2.0))
+    passthrough_dist = float(rule_map.get("RT-33", {}).get("阈值", 0.35))
     return_via_max = float(rule_map.get("L18", {}).get("阈值", 1.0))
 
     lines = board.get("lines", [])
     vias = board.get("vias", [])
+    components = board.get("components", [])
     layer_names = {l["layer_id"]: l["layer_name"] for l in board.get("layers", [])}
 
-    # 1. 线段级统计（方向、碎片段、分层）
+    # 1. 线段级统计（方向、长斜拉线、碎片段、分层）
     non_45_segments: List[Dict[str, Any]] = []
+    long_diagonal_segments: List[Dict[str, Any]] = []
     fragment_segments: List[Dict[str, Any]] = []
     layer_stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"count": 0, "length_mm": 0.0})
     total_length_mm = 0.0
@@ -89,13 +117,22 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
 
     for ln in lines:
         length = float(ln["length_mm"])
+        angle_deg = float(ln["angle_deg"])
         total_length_mm += length
         lname = layer_names.get(ln["layer_id"], f"Layer_{ln['layer_id']}")
         layer_stats[lname]["count"] += 1
         layer_stats[lname]["length_mm"] = round(layer_stats[lname]["length_mm"] + length, 2)
 
-        if not _is_standard_angle(float(ln["angle_deg"]), tol_deg=angle_tol):
-            non_45_segments.append({"id": ln["id"], "net": ln["net"], "angle_deg": ln["angle_deg"], "length_mm": length})
+        if not _is_standard_angle(angle_deg, tol_deg=angle_tol):
+            non_45_segments.append({"id": ln["id"], "net": ln["net"], "angle_deg": angle_deg, "length_mm": length})
+        elif _is_diagonal_45(angle_deg, tol_deg=angle_tol) and length > long_diag_thresh:
+            long_diagonal_segments.append({
+                "id": ln["id"],
+                "net": ln["net"],
+                "layer": lname,
+                "angle_deg": angle_deg,
+                "length_mm": round(length, 3),
+            })
 
         if length < frag_thresh:
             fragment_length_mm += length
@@ -124,12 +161,11 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
                 continue
             if deg == 2:
                 (n1, ln1), (n2, ln2) = neighbors
-                # 向量从 n1 -> pt -> n2
                 v1 = (pt[0] - n1[0], pt[1] - n1[1])
                 v2 = (n2[0] - pt[0], n2[1] - pt[1])
                 turn = _turn_angle_deg(v1, v2)
                 if turn <= 1.5:
-                    continue  # 共线接续，非拐点
+                    continue
                 if abs(turn - 45.0) <= 2.0:
                     bends_45 += 1
                 elif abs(turn - 90.0) <= 2.0:
@@ -145,7 +181,42 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
                 if min(ln1["length_mm"], ln2["length_mm"]) < noise_dist:
                     noise_vertices += 1
 
-    # 3. 回流地孔距离检查（L18）：所有非地过孔到最近 GND/AGND/PGND 过孔的距离
+    # 3. 同层穿器件中心内部走线检测（RT-33）
+    # 排除极短线段（<0.8 mm）及端点紧邻器件中心的情况（0.15 < t < 0.85），聚焦真正横穿器件本体的走线
+    component_passthroughs: List[Dict[str, Any]] = []
+    seen_passthrough: set[Tuple[str, str]] = set()
+    for comp in components:
+        cx = float(comp["x_mm"])
+        cy = float(comp["y_mm"])
+        clayer = int(comp["layer_id"])
+        cname = comp.get("name") or comp.get("designator") or comp.get("id", "")[:8]
+        for ln in lines:
+            if int(ln["layer_id"]) != clayer or float(ln["length_mm"]) < 0.8:
+                continue
+            dist, t = _point_to_segment_dist(
+                cx,
+                cy,
+                float(ln["start_mm"][0]),
+                float(ln["start_mm"][1]),
+                float(ln["end_mm"][0]),
+                float(ln["end_mm"][1]),
+            )
+            if dist <= passthrough_dist and 0.15 < t < 0.85:
+                pair_key = (str(comp.get("id", cname)), str(ln["id"]))
+                if pair_key in seen_passthrough:
+                    continue
+                seen_passthrough.add(pair_key)
+                component_passthroughs.append({
+                    "component": cname,
+                    "component_id": comp.get("id"),
+                    "layer": layer_names.get(clayer, f"Layer_{clayer}"),
+                    "line_id": ln["id"],
+                    "net": ln["net"],
+                    "center_dist_mm": round(dist, 3),
+                    "line_length_mm": round(float(ln["length_mm"]), 2),
+                })
+
+    # 4. 回流地孔距离检查（L18）：所有非地过孔到最近 GND/AGND/PGND 过孔的距离
     gnd_nets = {"GND", "AGND", "PGND", "DGND"}
     gnd_vias = [v for v in vias if v.get("net", "").upper() in gnd_nets]
     non_gnd_vias = [v for v in vias if v.get("net", "").upper() not in gnd_nets]
@@ -165,12 +236,12 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
                 "nearest_gnd_via_mm": round(min_d, 3),
             })
 
-    # 4. AGND / PGND 分离统计
+    # 5. AGND / PGND 分离统计
     net_seg_counts: Dict[str, int] = defaultdict(int)
     for ln in lines:
         net_seg_counts[ln["net"]] += 1
 
-    # 5. §5.1 加权走线代价分（基于可从 board.json 精确计算的项）
+    # 6. §5.1 加权走线代价分（含长斜拉线 RT-11B 与穿器件内部走线 RT-33）
     total_bends = bends_45 + bends_90 + len(bends_acute_foldback)
     fatal_angle_count = len(non_45_segments) + bends_90 + len(bends_acute_foldback)
     cost_breakdown = {
@@ -179,6 +250,8 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
         "bends_x50": total_bends * 50,
         "fragments_x200": len(fragment_segments) * 200,
         "noise_vertices_x300": noise_vertices * 300,
+        "long_diagonals_x150": len(long_diagonal_segments) * 150,
+        "component_passthroughs_x300": len(component_passthroughs) * 300,
     }
     total_cost = round(sum(cost_breakdown.values()), 2)
 
@@ -191,6 +264,8 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
             "layer_distribution": dict(layer_stats),
             "non_45_segment_count": len(non_45_segments),
             "non_45_ratio_pct": round(100.0 * len(non_45_segments) / len(lines), 2) if lines else 0.0,
+            "long_diagonal_gt_3mm_count": len(long_diagonal_segments),
+            "component_passthrough_count": len(component_passthroughs),
             "fragment_lt_0_5mm_count": len(fragment_segments),
             "fragment_ratio_pct": round(100.0 * len(fragment_segments) / len(lines), 2) if lines else 0.0,
             "fragment_length_mm": round(fragment_length_mm, 2),
@@ -212,6 +287,8 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
         },
         "violations_sample": {
             "non_45_segments": non_45_segments[:20],
+            "long_diagonal_segments": long_diagonal_segments[:20],
+            "component_passthroughs": component_passthroughs[:20],
             "acute_foldbacks": bends_acute_foldback[:20],
             "return_vias_over_1mm": vias_over_1mm[:20],
         },
@@ -247,8 +324,10 @@ def main() -> None:
     m = audit["metrics"]
     print(
         f"[OK] 评分完成: lines={m['total_lines']} frags<0.5mm={m['fragment_lt_0_5mm_count']}({m['fragment_ratio_pct']}%) "
-        f"non45={m['non_45_segment_count']} bends90={m['bends_90_count']} foldbacks={m['bends_acute_foldback_count']} "
-        f"t_junc={m['t_junction_node_count']} cost={audit['cost_score']['total']}"
+        f"non45={m['non_45_segment_count']} longDiag={m['long_diagonal_gt_3mm_count']} "
+        f"passThrough={m['component_passthrough_count']} bends90={m['bends_90_count']} "
+        f"foldbacks={m['bends_acute_foldback_count']} t_junc={m['t_junction_node_count']} "
+        f"cost={audit['cost_score']['total']}"
     )
 
 

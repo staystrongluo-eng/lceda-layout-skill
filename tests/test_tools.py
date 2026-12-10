@@ -45,7 +45,34 @@ class TestRouteScore(unittest.TestCase):
         self.assertEqual(m["total_lines"], 1834)
         self.assertEqual(m["non_45_segment_count"], 0)
         self.assertEqual(m["fragment_lt_0_5mm_count"], 725)
+        self.assertEqual(m["long_diagonal_gt_3mm_count"], 1)
+        self.assertEqual(m["component_passthrough_count"], 8)
         self.assertGreater(audit["cost_score"]["total"], 0)
+
+    def test_long_diagonal_and_component_passthrough_detection(self):
+        rules = route_score.load_rules_yaml(ROOT / "rules/lceda-rules.yaml")
+        synthetic_board = {
+            "source_file": "synthetic.epro2",
+            "layers": [{"layer_id": 1, "layer_name": "TopLayer"}],
+            "components": [
+                {"id": "c1", "name": "100nF", "layer_id": 1, "x_mm": 10.0, "y_mm": 10.0, "angle_deg": 0.0},
+            ],
+            "lines": [
+                # 横穿 100nF 电容中心 (10,10) 的水平线
+                {"id": "l1", "net": "SIG_A", "layer_id": 1, "start_mm": [8.0, 10.0], "end_mm": [12.0, 10.0], "length_mm": 4.0, "angle_deg": 0.0},
+                # 5.66mm 长 45° 斜拉线（违反 RT-11B >3.0mm）
+                {"id": "l2", "net": "SIG_B", "layer_id": 1, "start_mm": [20.0, 20.0], "end_mm": [24.0, 24.0], "length_mm": 5.657, "angle_deg": 45.0},
+                # 1.0mm 短 45° 转角过渡（合法）
+                {"id": "l3", "net": "SIG_C", "layer_id": 1, "start_mm": [30.0, 30.0], "end_mm": [30.707, 30.707], "length_mm": 1.0, "angle_deg": 45.0},
+            ],
+            "vias": [],
+        }
+        audit = route_score.evaluate_board(synthetic_board, rules)
+        m = audit["metrics"]
+        self.assertEqual(m["long_diagonal_gt_3mm_count"], 1)
+        self.assertEqual(m["component_passthrough_count"], 1)
+        self.assertEqual(audit["violations_sample"]["long_diagonal_segments"][0]["net"], "SIG_B")
+        self.assertEqual(audit["violations_sample"]["component_passthroughs"][0]["component"], "100nF")
 
     def test_compare_audits_detects_regression(self):
         before = {"cost_score": {"total": 1000.0}}
