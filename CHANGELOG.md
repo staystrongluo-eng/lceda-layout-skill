@@ -2,6 +2,30 @@
 
 本日志记录「立创 EDA 工程级绘板 Skill（`lceda-layout-skill`）」的持续工程迭代、实测归档与缺陷修复，所有里程碑均对应真实 Git Commit 与 Pull Request。
 
+## [v0.5.4] - 2026-12-11
+
+### 新增与工程完善
+- **新增嘉立创（JLCPCB）经济工艺与打样防加价速查表（`references/ei_dfm_mech.md` §5，PR #31）**：明确 2 层板（`≥5 mil`、过孔 `≥0.3/0.6 mm`）与 4/6 层板（`≥3.5~4 mil`、6 层+免费树脂塞孔盘中孔）经济安全区、最小丝印（`0.15 mm` 线宽 / `1.0 mm` 字高）、密脚阻焊桥与板边内缩规范，帮 AI 从源头避开打样加价与返工陷阱。
+- **强化 Phase 0 网表与封装防呆核查（`SKILL.md` §1，PR #31）**：在布局前增加单脚悬空网络（Single-Pin Net）、SOT-23/MOS/极性器件引脚序与 1 脚封装核对、I2C 上拉及 MCU 复位/BOOT 引脚防呆检查。
+- **新增独立审板模式（Review Mode，只读不改图）（`SKILL.md` §3，PR #31）**：支持“审板 / 查错 / 体检 PCB”只读审计流程，串联 `epru_reader.py` + `route_score.py` + `cli_bridge.py --drc` 与对应专项模块，按 **P0 必改致命项 / P1 工艺与 EMI 风险 / P2 走线美观优化** 分级输出带坐标与位号的整改清单。
+- **同步 `CHANGELOG.md` 全量版本记录**：补齐 `v0.5.2` ~ `v0.5.4` 迭代记录并与 `README.md` 版本范围对齐。
+
+## [v0.5.3] - 2026-12-11
+
+### 全品类硬件规范扩展
+- **新增 5 大硬件品类按需规范模块（PR #30）**：在 `references/` 下补齐多领域量产级布局布线规范（总计 9 个按需模块），并全部接入 `SKILL.md` §0 路由表与 `README.md` 首页文件地图：
+  - `references/motor_bms.md`：电机驱动（FOC/电调/逆变）三相半桥对称、高频母线吸收、驱动与相线隔离、开尔文相电流采样，以及多串 BMS 电芯均衡热隔离与背靠背 MOS 均流。
+  - `references/high_speed_digital.md`：DDR/MIPI/HDMI/千兆网/USB3 阻抗匹配、禁跨参考层分割、3W 蛇形等长绕线、AC 耦合电容挖空与低 Stub。
+  - `references/rf_wireless.md`：Wi-Fi/BLE/LoRa/4G/5G/GPS 50 Ω 共面波导与地孔围栏、π 型匹配与天线全层净空、屏蔽罩接地、蜂窝 PA 突发大电流储能。
+  - `references/analog_sensor_audio.md`：高精度 24-bit ADC/传感器模数分区与正下方单点汇地、保护环、防热电动势对称、独立 VREF、I2S 时钟包地与 D 类功放滤波。
+  - `references/industrial_auto.md`：工业总线与车载强抗扰（RS485/CAN-FD/PoE/抛负载）GDT→退耦→TVS 三级防护、隔离器全层净空、PE 机壳地单点泄放与 120 Ω 差分。
+
+## [v0.5.2] - 2026-12-11
+
+### 新增与首页展示优化
+- **新增电源板多拓扑专项规范模块（`references/power_topologies.md`，PR #27）**：覆盖通用开关电源热回路与 `SW` 收敛、`FB` 反馈与电感净空、大电流防颈缩与热寿命、AC-DC/>60V 安规隔离与爬电、反激 RCD/Y 电容/辅助绕组、LLC 谐振与 SR 独立开尔文检测、PFC/SiC/GaN 并联对称及 EMI 单向流，并接入 `SKILL.md` §0 路由表。
+- **优化首页 Skill 架构说明与模块直达入口（`README.md`，PR #28 & #29）**：补充「渐进式按需加载」机制说明，并将 `references/` 下各专项模块独立成行清晰展示。
+
 ## [v0.5.1] - 2026-12-11
 
 ### 新增与体验优化
