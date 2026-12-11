@@ -1,9 +1,9 @@
 ---
 name: lceda-layout-skill
-description: 嘉立创EDA专业版工程级绘板 Skill（渐进式按需加载版）：Phase 0-4 强制暂停门禁与实测回执、器件手册前置、4/6 层叠层分地与 DC-DC 必铺铜、几何美学与反例拦截、电气/DFM/机械/DFT 细则、官方 lceda-pro CLI 无头覆铜与严格 DRC 闭环。
+description: 嘉立创EDA专业版工程级绘板 Skill（渐进式按需加载版）：Phase 0-4 强制暂停门禁与实测回执、器件手册前置、4/6 层叠层分地与 DC-DC 必铺铜、电源板多拓扑专项规范、几何美学与反例拦截、电气/DFM/机械/DFT 细则、官方 lceda-pro CLI 无头覆铜与严格 DRC 闭环。
 ---
 
-# SKILL: LCEDA 规则驱动 AI 画板全流程规范（v0.5.0 精简核心）
+# SKILL: LCEDA 规则驱动 AI 画板全流程规范（v0.5.2 精简核心）
 
 > 定位：面向嘉立创EDA专业版的工程级绘板规范与原生质检闭环。完整人工规范见 `rules/LCEDA-RULES.md`，机检判据见 `rules/lceda-rules.yaml`。
 
@@ -16,6 +16,7 @@ description: 嘉立创EDA专业版工程级绘板 Skill（渐进式按需加载�
 | 触发场景 | 必读模块 | 涵盖内容 |
 |---|---|---|
 | 确定叠层、分地、DC-DC/LDO 布局铺铜、算线宽/过孔数 | `references/stackup_power.md` | 4/6 层叠层、AGND/PGND/GND 单点接地、大电流开窗、DC-DC 必铺铜、1 oz 线宽与阵列过孔 |
+| 反激 / LLC / PFC / AC-DC / 高压（>60V）/ 大电流（>5A）电源板 | `references/power_topologies.md` | 开关热回路与 SW 收敛、FB 反馈与电感净空、安规隔离与爬电、反激 RCD/Y 电容、LLC 谐振与 SR 开尔文检测、PFC/SiC/GaN 并联对称、EMI 单向流 |
 | 布局摆件、采样/ESD/天线/退耦/DFM/机械/板边/调试口 | `references/ei_dfm_mech.md` | 开尔文采样、TVS 串联顺序、天线/电感净空、Via→Cap→Pin、DFM/DFA、板边/热隔离/DFT、4 类模块速查 |
 | 跑原生解析、评分、DRC 2 次熔断、官方 CLI 或 Gerber 闸门 | `references/cli_workflow.md` | P1–P4 质检流水线、`lceda-pro` CLI 命令与 5 项实测陷阱 |
 
