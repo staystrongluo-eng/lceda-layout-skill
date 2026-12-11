@@ -15,7 +15,7 @@
 | 文件 / 目录 | 作用 | 说明 |
 |---|---|---|
 | **[`SKILL.md`](SKILL.md)** | **Skill 主入口（核心规范）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 门禁、7 条全局布线红线（约 55 行精简核心，省 Token） |
-| **[`references/`](references/)** | **按需加载专项模块** | [`stackup_power.md`](references/stackup_power.md)（4/6 层叠层与 DC-DC 铺铜）、[`ei_dfm_mech.md`](references/ei_dfm_mech.md)（采样/ESD/天线/DFM/机械/4 类模块速查）、[`cli_workflow.md`](references/cli_workflow.md)（P1–P4 质检与 CLI 陷阱） |
+| **[`references/`](references/)** | **按需加载专项模块** | [`stackup_power.md`](references/stackup_power.md)（4/6 层叠层与 DC-DC 铺铜）、[`power_topologies.md`](references/power_topologies.md)（反激/LLC/PFC/AC-DC/高压大电流电源板多拓扑规范）、[`ei_dfm_mech.md`](references/ei_dfm_mech.md)（采样/ESD/天线/DFM/机械/4 类模块速查）、[`cli_workflow.md`](references/cli_workflow.md)（P1–P4 质检与 CLI 陷阱） |
 | **[`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)** | **完整人工规范原文** | 资深硬件工程师全量布板规范与案例细节 |
 | **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（19 条）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
 | **[`tools/`](tools/)** | **原生工具链与 CLI 桥接** | `epru_reader.py` / `route_score.py` / `cli_bridge.py` / `drc_triage.py` / `gerber_gate.py` / `extract_layout.py` |
@@ -162,7 +162,7 @@ python -m unittest discover -s tests -v
 ## 验收与实测
 
 - 目标验收表见 [`ACCEPTANCE.md`](ACCEPTANCE.md)（当前 **7/8 通过，87.5%**）
-- 迭代更新日志见 [`CHANGELOG.md`](CHANGELOG.md)（`v0.1.0` ~ `v0.5.1`）
+- 迭代更新日志见 [`CHANGELOG.md`](CHANGELOG.md)（`v0.1.0` ~ `v0.5.2`）
 - 完整工程规范原文见 [`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)
 - 多模型兼容性实测矩阵见 [`benchmarks/model_matrix.md`](benchmarks/model_matrix.md)
 - 演示视频提纲见 [`docs/demo_video_script.md`](docs/demo_video_script.md)
