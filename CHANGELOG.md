@@ -2,6 +2,14 @@
 
 本日志记录「立创 EDA 工程级绘板 Skill（`lceda-layout-skill`）」的持续工程迭代、实测归档与缺陷修复，所有里程碑均对应真实 Git Commit 与 Pull Request。
 
+## [v0.5.1] - 2026-12-11
+
+### 新增与体验优化
+- **首页首屏置顶「Skill 核心位置与一键添加」入口（`README.md`，PR #26）**：
+  - 在 `README.md` 顶部直观列出 `SKILL.md`、`references/`、`rules/` 与 `tools/` 直达链接，打开仓库第一屏即可定位 Skill 入口。
+  - 新增 3 种一键添加方式：`npx skills add staystrongluo-eng/lceda-layout-skill`（跨宿主通用）、Windows PowerShell 一键安装脚本 [`scripts/install.ps1`](scripts/install.ps1) 与 macOS/Linux 一键安装脚本 [`scripts/install.sh`](scripts/install.sh)（支持 `claude` / `codex` / `local` 目标切换及自动 `git pull` 更新）。
+  - 同步更新 `README.md` 实战提示词，对齐 `v0.5.0` 的 Phase 0–4 门禁、地铺铜禁重复拉线、禁割断铺铜与换层过孔净距预检。
+
 ## [v0.5.0] - 2026-12-11
 
 ### 架构重构（省 Token 渐进式加载，规则 100% 保留）

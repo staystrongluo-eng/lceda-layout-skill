@@ -8,6 +8,42 @@
 
 本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、4/6 层板叠层与分地铺铜范式、四阶段布局布线闭环、反例拦截与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
 
+## Skill 核心位置与一键添加
+
+### 1. Skill 文件在哪里（一眼直达）
+
+| 文件 / 目录 | 作用 | 说明 |
+|---|---|---|
+| **[`SKILL.md`](SKILL.md)** | **Skill 主入口（核心规范）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 门禁、7 条全局布线红线（约 55 行精简核心，省 Token） |
+| **[`references/`](references/)** | **按需加载专项模块** | [`stackup_power.md`](references/stackup_power.md)（4/6 层叠层与 DC-DC 铺铜）、[`ei_dfm_mech.md`](references/ei_dfm_mech.md)（采样/ESD/天线/DFM/机械/4 类模块速查）、[`cli_workflow.md`](references/cli_workflow.md)（P1–P4 质检与 CLI 陷阱） |
+| **[`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)** | **完整人工规范原文** | 资深硬件工程师全量布板规范与案例细节 |
+| **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（19 条）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
+| **[`tools/`](tools/)** | **原生工具链与 CLI 桥接** | `epru_reader.py` / `route_score.py` / `cli_bridge.py` / `drc_triage.py` / `gerber_gate.py` / `extract_layout.py` |
+
+### 2. 一键添加本 Skill（任选一种）
+
+**方式 A：`npx skills` 跨宿主一键安装（推荐，支持 Claude Code / Codex / Cursor / Windsurf / Trae）**
+
+```bash
+npx skills add staystrongluo-eng/lceda-layout-skill
+```
+
+**方式 B：Windows PowerShell 一键安装脚本（免 Node，默认装入 Claude Code，已安装则自动 `git pull` 更新）**
+
+```powershell
+irm https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/main/scripts/install.ps1 | iex
+```
+
+> 如需安装到 Codex（`~/.codex/skills`）或当前项目（`.agents/skills`），可先设置 `$env:LCEDA_SKILL_TARGET="codex"` 或 `"local"` 再执行上面命令。
+
+**方式 C：macOS / Linux 一键安装脚本**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/main/scripts/install.sh | bash
+```
+
+> 如需安装到 Codex 或当前项目，可改为 `LCEDA_SKILL_TARGET=codex curl -fsSL ... | bash`（或 `LCEDA_SKILL_TARGET=local`）。
+
 ## 实测工程效果展示
 
 ### Case 1：6 层双路 FOC 板（`FOC_LL v1.0`）
@@ -55,11 +91,11 @@
 - **Python 原生工具链分工（补齐官方 DRC 盲区）**：
   - 官方 DRC 仅检查电气/间距/连通性，不检查“拉长斜线、穿电容中心、T 型分叉、碎线段、回流地孔过远”等工程工艺缺陷；因此由 `epru_reader.py` + `route_score.py` 直接解析 `.eprj3` / `.epro2` / `.epru` 进行几何与美学量化评分，并配合 `extract_layout.py`、`drc_triage.py` 与 `gerber_gate.py` 完成全流程闭环。
 
-## 安装（1 分钟接入多宿主）
+## 手动安装与环境依赖
 
 1. **安装最新版嘉立创EDA专业版**：已验证环境 `lceda-pro` 4.1.128（默认参考路径 `D:\app\lceda-pro\lceda-pro.exe`）。
 2. **准备 Python 3 环境**：PDF 手册提取需 `pip install pypdf`；其余核心解析、评分、CLI 桥接与 Gerber 校验脚本均仅依赖 Python 标准库。
-3. **加载为 Agent Skill**（`SKILL.md` 已包含标准 YAML Frontmatter，可被主流宿主自动识别）：
+3. **手动指定宿主目录**（如不使用上方一键安装）：
    - **Claude Code**：克隆到 `~/.claude/skills/lceda-layout-skill`（或当前项目 `.claude/skills/lceda-layout-skill`）。
    - **Codex / OpenClaw**：克隆到 `~/.codex/skills/lceda-layout-skill`（或工作区 `.agents/skills/lceda-layout-skill`）。
    - **Google Antigravity / Trae**：在对应工作区或全局 Skill 目录中导入本仓库根目录即可。
@@ -72,19 +108,19 @@
 ### 标准完整版（开局必发）
 
 ```text
-请严格按照本 Skill（SKILL.md 与 rules/LCEDA-RULES.md）执行 PCB 布局与布线，并强制遵守以下布线几何与美观铁律：
+请严格加载并执行本 Skill（SKILL.md 及 references/ 按需模块），按 Phase 0 → 1 → 2 → 3 → 4 推进，每完成一个 Phase 必须暂停并按 §0 模板输出回执表，等我回复“继续”再进下一阶段。同时强制遵守以下铁律：
 
-1. 横平竖直，45° 仅作转角过渡：所有信号与电源走线必须以水平（0°）和垂直（90°）为主干，45° 短斜线仅允许用于两个正交方向之间的拐角过渡；严禁为了追求“最短路径”而直接从起点向终点拉长距离斜线（正交优先，拒绝斜跨）。
-2. 禁止从电容/阻容器件内部穿线：尽量避免从贴片电容、电阻、电感的两个焊盘内侧（器件本体下方/引脚之间）穿线走过，优先从器件外侧绕行；退耦电容就近接电源引脚后从外侧引出。
-3. 禁止 T 型走线（T-Junction）与碎线段：严禁在主干线中间直接分叉形成 T 型节点，多点连接须从焊盘或过孔端引出（规范菊花链/星型拓扑）；禁止留下 <0.5 mm 锯齿碎线、90° 直角与锐角折返。
-4. 布局联动与视觉美观：整板走线须整齐成束、间距均匀、平行度一致，追求量产级工程美感；若当前器件摆放导致无法横平竖直走线或被迫穿器件内部，请先微调或旋转非结构件后再布线，不要硬绕丑线。
-5. 量化自检门槛：布线与铺铜完成后，必须跑通 epru_reader.py + route_score.py + lceda-pro 严格 DRC，确保非 45° 走线 = 0、T 型节点 = 0、90° 拐角 = 0 且 DRC 归零。
+1. 横平竖直，45° 仅作转角过渡：所有信号与电源走线必须以水平（0°）和垂直（90°）为主干，45° 短斜线仅允许用于两个正交方向之间的拐角过渡；严禁为了追求“最短路径”而拉出长距离斜线。
+2. 禁止从电容/阻容器件内部穿线：尽量避免从贴片电容、电阻、电感的两个焊盘内侧穿线走过，优先从器件外侧绕行；退耦电容遵循 Via → Cap → Pin。
+3. 禁止 T 型走线（T-Junction）、悬空死端与冗余双线：多点连接须从焊盘或过孔端引出；地铺铜已连通的相邻节点禁止重复拉线；禁止导线割断已有铺铜。
+4. 换层过孔事前净距预检与布局联动：换层必须按过孔实际外径+安全间距预先校核，空间不足先错位或另选换层点；若器件摆放导致无法横平竖直走线，先微调或旋转非结构件后再布线。
+5. 量化自检门槛：Phase 3/4 未贴出 route_score.py 与 cli_bridge.py --drc 真实输出前禁止宣称完成，确保非 45° 走线 = 0、T 型节点 = 0、90° 拐角 = 0 且 DRC 归零。
 ```
 
 ### 简短纠偏版（对话中途提醒 AI 用）
 
 ```text
-严格按 Skill 规范重新整理走线：保持横平竖直、整齐美观，45° 仅用于拐角过渡，严禁为了追求最短路径而拉长斜线；尽量避免从电容/电阻内部穿线，严禁 T 型分叉和碎线段，如有阻碍优先微调器件朝向。
+严格按 Skill 规范重新整理走线：保持横平竖直、整齐美观，45° 仅用于拐角过渡，严禁为了追求最短路径而拉长斜线；禁止穿电容/电阻内部、禁止 T 型分叉、悬空死端与割断铺铜，地铺铜已连通禁止重复拉线，换层前先校核过孔净距。
 ```
 
 ## 运行命令
@@ -126,7 +162,7 @@ python -m unittest discover -s tests -v
 ## 验收与实测
 
 - 目标验收表见 [`ACCEPTANCE.md`](ACCEPTANCE.md)（当前 **7/8 通过，87.5%**）
-- 迭代更新日志见 [`CHANGELOG.md`](CHANGELOG.md)（`v0.1.0` ~ `v0.4.0`）
+- 迭代更新日志见 [`CHANGELOG.md`](CHANGELOG.md)（`v0.1.0` ~ `v0.5.1`）
 - 完整工程规范原文见 [`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)
 - 多模型兼容性实测矩阵见 [`benchmarks/model_matrix.md`](benchmarks/model_matrix.md)
 - 演示视频提纲见 [`docs/demo_video_script.md`](docs/demo_video_script.md)
