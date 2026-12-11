@@ -12,10 +12,15 @@
 
 ### 1. Skill 文件在哪里（一眼直达）
 
-| 文件 / 目录 | 作用 | 说明 |
+本 Skill 采用 **“精简主入口 + 按需加载模块”** 的渐进式结构：日常画板时，AI 默认只加载约 55 行的 [`SKILL.md`](SKILL.md) 核心门禁与全局红线（相比单文件版节省约 **65%+ 常驻 Token**）；仅在遇到对应硬件场景（如叠层铺铜、反激/LLC/PFC 电源板、采样/ESD/DFM 或官方 CLI 质检）时，按 `SKILL.md` §0 路由表自动按需读取 `references/` 下的对应专项规范，兼顾省 Token 与工程零遗漏。
+
+| 文件 / 目录 | 角色 | 涵盖内容与触发时机 |
 |---|---|---|
-| **[`SKILL.md`](SKILL.md)** | **Skill 主入口（核心规范）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 门禁、7 条全局布线红线（约 55 行精简核心，省 Token） |
-| **[`references/`](references/)** | **按需加载专项模块** | [`stackup_power.md`](references/stackup_power.md)（4/6 层叠层与 DC-DC 铺铜）、[`power_topologies.md`](references/power_topologies.md)（反激/LLC/PFC/AC-DC/高压大电流电源板多拓扑规范）、[`ei_dfm_mech.md`](references/ei_dfm_mech.md)（采样/ESD/天线/DFM/机械/4 类模块速查）、[`cli_workflow.md`](references/cli_workflow.md)（P1–P4 质检与 CLI 陷阱） |
+| **[`SKILL.md`](SKILL.md)** | **Skill 主入口（常驻加载）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 强门禁、7 条全局布线红线及按需路由表 |
+| **[`references/stackup_power.md`](references/stackup_power.md)** | **按需模块：叠层与基础电源** | 4/6 层叠层分配、AGND/PGND/GND 单点接地、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线 |
+| **[`references/power_topologies.md`](references/power_topologies.md)** | **按需模块：电源板多拓扑规范** | 反激（RCD/Y 电容/辅助绕组）、LLC（谐振腔/SR 开尔文检测）、PFC/SiC/GaN 并联对称、AC-DC 安规隔离与 EMI 单向流（画电源板时自动调用） |
+| **[`references/ei_dfm_mech.md`](references/ei_dfm_mech.md)** | **按需模块：电气/DFM/结构** | 开尔文采样、TVS/ESD 串联顺序、天线与电感净空、Via→Cap→Pin、DFM/DFA、板边/热隔离/DFT 与 4 类高频模块速查 |
+| **[`references/cli_workflow.md`](references/cli_workflow.md)** | **按需模块：质检与 CLI 闭环** | P1–P4 原生质检流水线、`lceda-pro` 官方 CLI 调用命令与 5 项实测避坑指南 |
 | **[`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)** | **完整人工规范原文** | 资深硬件工程师全量布板规范与案例细节 |
 | **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（19 条）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
 | **[`tools/`](tools/)** | **原生工具链与 CLI 桥接** | `epru_reader.py` / `route_score.py` / `cli_bridge.py` / `drc_triage.py` / `gerber_gate.py` / `extract_layout.py` |
