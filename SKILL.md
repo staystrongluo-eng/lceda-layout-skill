@@ -1,9 +1,9 @@
 ---
 name: lceda-layout-skill
-description: 嘉立创EDA专业版工程级绘板 Skill（渐进式按需加载版）：Phase 0-4 强制暂停门禁与实测回执、器件手册前置、4/6 层叠层分地与 DC-DC 必铺铜、电源板多拓扑专项规范、几何美学与反例拦截、电气/DFM/机械/DFT 细则、官方 lceda-pro CLI 无头覆铜与严格 DRC 闭环。
+description: 嘉立创EDA专业版全品类工程级绘板 Skill（渐进式按需加载版）：Phase 0-4 强制暂停门禁与实测回执、器件手册前置、4/6 层叠层分地、全场景按需规范（开关电源多拓扑/电机与BMS/高速数字/射频无线/高精度模拟音频/工业车载抗扰）、几何美学与反例拦截、官方 lceda-pro CLI 无头覆铜与严格 DRC 闭环。
 ---
 
-# SKILL: LCEDA 规则驱动 AI 画板全流程规范（v0.5.2 精简核心）
+# SKILL: LCEDA 规则驱动 AI 画板全流程规范（v0.5.3 精简核心）
 
 > 定位：面向嘉立创EDA专业版的工程级绘板规范与原生质检闭环。完整人工规范见 `rules/LCEDA-RULES.md`，机检判据见 `rules/lceda-rules.yaml`。
 
@@ -11,13 +11,18 @@ description: 嘉立创EDA专业版工程级绘板 Skill（渐进式按需加载�
 
 1. **逐阶段暂停**：严格按 `Phase 0 → 1 → 2 → 3 → 4` 推进，**每完成一个 Phase 必须暂停**并输出下方回执，等用户确认后才进下一阶段；严禁跨阶段自动画线或跳过手册核对。
 2. **禁止口头宣称通过**：任何“0 违例 / 0 DRC / 已完成”结论，**必须贴出 `route_score.py` 与 `cli_bridge.py --drc` 的真实输出字段**；未贴输出视为未完成。
-3. **按需加载参考模块（省 Token、零遗漏）**：执行对应环节前，先读取下表对应文档，无需一次加载全部长细则。
+3. **按需加载参考模块（省 Token、零遗漏）**：执行对应环节或画对应类型板子前，先读取下表对应文档，无需一次加载全部长细则。
 
 | 触发场景 | 必读模块 | 涵盖内容 |
 |---|---|---|
 | 确定叠层、分地、DC-DC/LDO 布局铺铜、算线宽/过孔数 | `references/stackup_power.md` | 4/6 层叠层、AGND/PGND/GND 单点接地、大电流开窗、DC-DC 必铺铜、1 oz 线宽与阵列过孔 |
 | 反激 / LLC / PFC / AC-DC / 高压（>60V）/ 大电流（>5A）电源板 | `references/power_topologies.md` | 开关热回路与 SW 收敛、FB 反馈与电感净空、安规隔离与爬电、反激 RCD/Y 电容、LLC 谐振与 SR 开尔文检测、PFC/SiC/GaN 并联对称、EMI 单向流 |
-| 布局摆件、采样/ESD/天线/退耦/DFM/机械/板边/调试口 | `references/ei_dfm_mech.md` | 开尔文采样、TVS 串联顺序、天线/电感净空、Via→Cap→Pin、DFM/DFA、板边/热隔离/DFT、4 类模块速查 |
+| 电机驱动（FOC/电调/逆变）/ 多串 BMS 电池保护板 | `references/motor_bms.md` | 三相半桥对称、高频母线吸收、驱动与相线隔离、开尔文相电流采样、BMS 电芯均衡热隔离与背靠背 MOS 均流 |
+| 高速数字 / Linux 核心板 / 显控板（DDR/MIPI/HDMI/千兆网/USB3） | `references/high_speed_digital.md` | 50/90/100 Ω 阻抗与完整参考层、禁跨分割、3W 蛇形等长绕线、AC 耦合电容挖空与低 Stub |
+| 射频与无线通信板（Wi-Fi/BLE/LoRa/4G/5G/GPS/图传） | `references/rf_wireless.md` | 50 Ω 共面波导与地孔围栏、π 型匹配与天线全层净空、屏蔽罩接地、蜂窝 PA 突发大电流储能 |
+| 高精度模拟 / 传感器采集 / I2S 与功放音频板 | `references/analog_sensor_audio.md` | 模数分区与 ADC 正下方单点汇地、保护环、防热电动势对称、独立 VREF、I2S 时钟包地与 D 类功放滤波 |
+| 工业总线 / 隔离通信 / 车载强抗扰板（RS485/CAN-FD/PoE/抛负载） | `references/industrial_auto.md` | GDT→退耦→TVS 三级防护顺序、隔离器全层净空、PE 机壳地单点泄放、车载抛负载与 120 Ω 差分 |
+| 常规布局摆件、ESD/天线/退耦/DFM/机械/板边/调试口 | `references/ei_dfm_mech.md` | 开尔文采样、TVS 串联顺序、天线/电感净空、Via→Cap→Pin、DFM/DFA、板边/热隔离/DFT、4 类模块速查 |
 | 跑原生解析、评分、DRC 2 次熔断、官方 CLI 或 Gerber 闸门 | `references/cli_workflow.md` | P1–P4 质检流水线、`lceda-pro` CLI 命令与 5 项实测陷阱 |
 
 ```markdown
@@ -34,9 +39,9 @@ description: 嘉立创EDA专业版工程级绘板 Skill（渐进式按需加载�
 | 阶段 | 核心动作 | 退出门禁（未通过禁入下阶段） |
 |---|---|---|
 | **Phase 0 前置防呆** | 统一地网（`GND`/`PGND`/`AGND`/`DGND`）、电源节点（`VIN`/`SW`/`VOUT`/`FB`）与差分（`*_P`/`*_N`）命名；锁定板框、定位孔、接口坐标；核对 1 脚与封装；用 `tools/extract_layout.py` 提取 DC-DC/LDO/驱动官方手册布局判据 | 命名无歧义？结构件已锁？关键电源芯片已读官方手册？ |
-| **Phase 1 布局（禁画线）** | 按「结构件 → DC-DC/LDO（按手册） → 晶振与差分对 → 主控 → 其余外围」摆放；四向旋转消交叉，非地同网面对面靠近；查 `references/ei_dfm_mech.md` 满足机械/板边/热隔离 | 电源/晶振/差分优先到位？无丝印重叠？定位孔与板边净空合规？ |
+| **Phase 1 布局（禁画线）** | 按「结构件 → DC-DC/LDO（按手册） → 晶振与差分对 → 主控 → 其余外围」摆放；四向旋转消交叉，非地同网面对面靠近；查 `references/ei_dfm_mech.md` 及对应板卡专项模块满足机械/板边/热隔离 | 电源/晶振/差分优先到位？无丝印重叠？定位孔与板边净空合规？ |
 | **Phase 2 回路与地孔** | 规划器件地孔、换层回流孔（`≤1 mm`）、`AGND`/`PGND`/`GND` 分区与单点接地点、天线全层净空与功率电感禁布区 | 地孔与单点接地已定？Keepout 区域已划定？ |
-| **Phase 3 布线与联动** | 优先布通晶振与差分对；严格执行 §2 全局布线红线；受阻先微调/旋转非结构件，禁止锁死布局硬绕丑线 | 晶振/差分已通？满足 §2 全部红线？换层过孔已做净距预检？ |
+| **Phase 3 布线与联动** | 优先布通晶振与差分对；严格执行 §2 全局布线红线及对应板卡专项模块；受阻先微调/旋转非结构件，禁止锁死布局硬绕丑线 | 晶振/差分已通？满足 §2 全部红线？换层过孔已做净距预检？ |
 | **Phase 4 清理、铺铜与验收** | 清零死端线头与冗余重线 → 统一补泪滴 → 按 `references/stackup_power.md` 铺铜（含 DC-DC 必铺铜区） → 按 `references/cli_workflow.md` 跑通原生评分 + 官方严格 DRC | 非 45°=0、T 型=0、90°=0、悬空死端=0、DRC 归零且贴出实测输出？ |
 
 ## 2. 全局布线与几何铁律（常驻红线，违反即返工）

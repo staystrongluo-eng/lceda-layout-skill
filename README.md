@@ -12,14 +12,19 @@
 
 ### 1. Skill 文件在哪里（一眼直达）
 
-本 Skill 采用 **“精简主入口 + 按需加载模块”** 的渐进式结构：日常画板时，AI 默认只加载约 55 行的 [`SKILL.md`](SKILL.md) 核心门禁与全局红线（相比单文件版节省约 **65%+ 常驻 Token**）；仅在遇到对应硬件场景（如叠层铺铜、反激/LLC/PFC 电源板、采样/ESD/DFM 或官方 CLI 质检）时，按 `SKILL.md` §0 路由表自动按需读取 `references/` 下的对应专项规范，兼顾省 Token 与工程零遗漏。
+本 Skill 采用 **“精简主入口 + 按需加载模块”** 的渐进式结构：日常画板时，AI 默认只加载约 60 行的 [`SKILL.md`](SKILL.md) 核心门禁与全局红线（相比单文件版节省约 **65%+ 常驻 Token**）；仅在遇到对应硬件场景（如叠层铺铜、反激/LLC/PFC 电源板、电机驱动/BMS、高速数字、射频无线、高精度模拟音频或工业车载抗扰）时，按 `SKILL.md` §0 路由表自动按需读取 `references/` 下的对应专项规范，兼顾省 Token 与全品类工程零遗漏。
 
 | 文件 / 目录 | 角色 | 涵盖内容与触发时机 |
 |---|---|---|
 | **[`SKILL.md`](SKILL.md)** | **Skill 主入口（常驻加载）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 强门禁、7 条全局布线红线及按需路由表 |
 | **[`references/stackup_power.md`](references/stackup_power.md)** | **按需模块：叠层与基础电源** | 4/6 层叠层分配、AGND/PGND/GND 单点接地、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线 |
-| **[`references/power_topologies.md`](references/power_topologies.md)** | **按需模块：电源板多拓扑规范** | 反激（RCD/Y 电容/辅助绕组）、LLC（谐振腔/SR 开尔文检测）、PFC/SiC/GaN 并联对称、AC-DC 安规隔离与 EMI 单向流（画电源板时自动调用） |
-| **[`references/ei_dfm_mech.md`](references/ei_dfm_mech.md)** | **按需模块：电气/DFM/结构** | 开尔文采样、TVS/ESD 串联顺序、天线与电感净空、Via→Cap→Pin、DFM/DFA、板边/热隔离/DFT 与 4 类高频模块速查 |
+| **[`references/power_topologies.md`](references/power_topologies.md)** | **按需模块：电源板多拓扑规范** | 反激（RCD/Y 电容/辅助绕组）、LLC（谐振腔/SR 开尔文检测）、PFC/SiC/GaN 并联对称、AC-DC 安规隔离与 EMI 单向流 |
+| **[`references/motor_bms.md`](references/motor_bms.md)** | **按需模块：电机驱动与 BMS** | 三相半桥对称、高频母线吸收、驱动与相线隔离、开尔文相电流采样、BMS 电芯均衡热隔离与背靠背 MOS 均流 |
+| **[`references/high_speed_digital.md`](references/high_speed_digital.md)** | **按需模块：高速数字与显控板** | DDR/MIPI/HDMI/千兆网/USB3 阻抗匹配、禁跨参考层分割、3W 蛇形等长绕线、AC 耦合电容挖空与低 Stub |
+| **[`references/rf_wireless.md`](references/rf_wireless.md)** | **按需模块：射频与无线通信板** | Wi-Fi/BLE/LoRa/4G/5G/GPS 50 Ω 共面波导与地孔围栏、π 型匹配与天线全层净空、屏蔽罩接地、PA 突发大电流储能 |
+| **[`references/analog_sensor_audio.md`](references/analog_sensor_audio.md)** | **按需模块：高精度模拟与音频** | 24-bit ADC/传感器模数分区与单点汇地、保护环、防热电动势对称、独立 VREF、I2S 时钟包地与 D 类功放滤波 |
+| **[`references/industrial_auto.md`](references/industrial_auto.md)** | **按需模块：工业总线与车载抗扰** | RS485/CAN-FD/PoE/车载抛负载 GDT→退耦→TVS 三级防护、隔离器全层净空、PE 机壳地单点泄放与 120 Ω 差分 |
+| **[`references/ei_dfm_mech.md`](references/ei_dfm_mech.md)** | **按需模块：常规电气/DFM/结构** | 开尔文采样、TVS/ESD 串联顺序、天线与电感净空、Via→Cap→Pin、DFM/DFA、板边/热隔离/DFT 与 4 类高频模块速查 |
 | **[`references/cli_workflow.md`](references/cli_workflow.md)** | **按需模块：质检与 CLI 闭环** | P1–P4 原生质检流水线、`lceda-pro` 官方 CLI 调用命令与 5 项实测避坑指南 |
 | **[`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)** | **完整人工规范原文** | 资深硬件工程师全量布板规范与案例细节 |
 | **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（19 条）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
@@ -167,7 +172,7 @@ python -m unittest discover -s tests -v
 ## 验收与实测
 
 - 目标验收表见 [`ACCEPTANCE.md`](ACCEPTANCE.md)（当前 **7/8 通过，87.5%**）
-- 迭代更新日志见 [`CHANGELOG.md`](CHANGELOG.md)（`v0.1.0` ~ `v0.5.2`）
+- 迭代更新日志见 [`CHANGELOG.md`](CHANGELOG.md)（`v0.1.0` ~ `v0.5.3`）
 - 完整工程规范原文见 [`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)
 - 多模型兼容性实测矩阵见 [`benchmarks/model_matrix.md`](benchmarks/model_matrix.md)
 - 演示视频提纲见 [`docs/demo_video_script.md`](docs/demo_video_script.md)
