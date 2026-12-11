@@ -2,6 +2,15 @@
 
 本日志记录「立创 EDA 工程级绘板 Skill（`lceda-layout-skill`）」的持续工程迭代、实测归档与缺陷修复，所有里程碑均对应真实 Git Commit 与 Pull Request。
 
+## [v0.5.0] - 2026-12-11
+
+### 架构重构（省 Token 渐进式加载，规则 100% 保留）
+- **归档单文件快照分支**：重构前已将 `v0.4.8` 完整单文件版本永久归档至 `archive/v0.4.8-monolith` 分支，便于随时对比与回滚。
+- **渐进式披露重构（PR #25）**：消除 `SKILL.md` 内部跨章节重复表述，将主文件精简为高密度核心路由（约 55 行，常驻 Token 降低约 65%+），并将专项细则按场景拆分至 3 个按需加载模块（零规则删减）：
+  - `references/stackup_power.md`：4/6 层叠层、三地单点接地、大电流开窗、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线。
+  - `references/ei_dfm_mech.md`：开尔文四线采样、ESD/TVS 串联顺序、射频天线/功率电感禁布、退耦 `Via → Cap → Pin`、DFM/DFA、机械板边/热隔离/DFT 与 4 类高频模块速查表。
+  - `references/cli_workflow.md`：P1–P4 原生质检流水线与 `lceda-pro` CLI 5 项实测陷阱。
+
 ## [v0.4.8] - 2026-12-11
 
 ### 新增与细化
