@@ -86,6 +86,18 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   </tr>
 </table>
 
+### 2026-12-12 · FOC 重布线与 LLC 电源板
+
+按项目维护者提供的署名，**FOC_LL Board2 的重布线和 LLC Rev D 的原理图绘制、PCB 布局布线由 GPT-6.3 完成**。FOC 原板设计与测试基线保留在 [Case 1](cases/case1_dual_foc_6layer/)。
+
+| [Case 4 · FOC_LL Board2](cases/case4_foc_board2/) | [Case 5 · 48 V LLC Rev D](cases/case5_llc_revd/) |
+|:---:|:---:|
+| [![FOC 六层板顶层布线](cases/case4_foc_board2/images/top.png)](cases/case4_foc_board2/images/top.png) | [![LLC 半桥谐振变换器三维预览](cases/case5_llc_revd/images/assembly.png)](cases/case5_llc_revd/images/assembly.png) |
+| 6 层 · 62 × 42 mm · 133 个元件 | 2 层 · 160 × 90 mm · 147 个元件 |
+| [可编辑工程](cases/case4_foc_board2/input/FOC_LL_Board2.zip) · [前后对比](cases/case4_foc_board2/) · [严格 DRC](cases/case4_foc_board2/expected/drc.json) | [可编辑工程](cases/case5_llc_revd/input/LLC_RevD.zip) · [整流区放大图](cases/case5_llc_revd/images/rectifiers.png) · [严格 DRC](cases/case5_llc_revd/expected/drc.json) |
+
+两份发布副本均通过嘉立创严格 DRC 和 Gerber 一致性检查。FOC 的回流孔距离、盘中孔工艺以及 LLC 的磁件、去耦稳定性与温升仍需复核。各案例附复现命令及实测数据。
+
 ## 官方 CLI 接入与职责分工
 
 本 Skill 已通过 [`tools/cli_bridge.py`](tools/cli_bridge.py) 接入立创EDA专业版官方 CLI（已实测环境：`lceda-pro 4.1.128`），严格遵循官方 `cli-for-ai` 会话生命周期，并与 Python 原生几何质检形成互补：
@@ -161,13 +173,15 @@ python tools/gerber_gate.py --board board.json --gerber <gerber.zip> --output ge
 python -m unittest discover -s tests -v
 ```
 
-## 3 个测试案例与预期结果
+## 5 个测试案例与预期结果
 
 | 案例目录 | 定位 | 预期结果 |
 |---|---|---|
 | `cases/case1_dual_foc_6layer/` | 真实已打样 6 层双路 FOC 板（`FOC_LL`，62.00 × 42.00 mm，由 Gemini 4 Neon 超高 + Google Antigravity 完成设计） | 原生解析 27,029 条记录 0 错误；检出 725 段 `<0.5 mm` 碎线段、48 处 90° 拐角、12 处锐角回折、1 段 `>3 mm` 长斜线与 8 处穿器件中心（代价分 `656,534.5`）；Gerber 闸门 100% 一致通过；本机 `lceda-pro 4.1.128` 严格 DRC 通过（`cli_case1_drc.json`，6194 ms） |
 | `cases/case2_buck_mcu_4layer/` | 4 层 ESP32-S3 + SY8089AAAC 平衡小车 AI 控制板（`64.00 × 39.20 mm`） | 原生解析 16,512 条记录 0 错误，Inner1/Inner2 信号线为 0（符合 `RT-04`）；检出 22 段非 45° 走线、30 段 `>3 mm` 长斜线、16 处穿器件中心、326 段 `<0.5 mm` 碎线、25 处 90° 拐角与 13 个 T 型节点（代价分 `366,842.19`）；本机 `lceda-pro 4.1.128` 6 块覆铜重建 + 严格 DRC 通过（`cli_case2_drc.json`，14979 ms） |
 | `cases/case3_conflict_recovery/` | DRC 拥堵聚类与 2 次熔断恢复用例 | 5 条违规去重为 4 条、识别拥堵区并标记 `rip_up_and_reroute`，迭代 `4→4→4` 触发熔断回滚（已实测产出 `triage_breaker_report.json`） |
+| [Case 4 · FOC Board2](cases/case4_foc_board2/) | 在原双路 FOC 的独立板副本上重新布线 | 1,834 → 1,352 段，短于 0.5 mm 的线段 725 → 0，T 型分叉 18 → 0。29 区覆铜重建，432 个过孔与 Gerber 一致 |
+| [Case 5 · LLC Rev D](cases/case5_llc_revd/) | 48 V 半桥谐振变换器，4 页原理图和双层板 | 72 个有名网络各自连通。367 段走线，44 区覆铜重建，180 个过孔与 Gerber 一致 |
 
 ## 验收与实测
 
