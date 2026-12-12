@@ -1,0 +1,236 @@
+{
+  "source_file": "PCB1.epcb2",
+  "metrics": {
+    "total_lines": 367,
+    "total_length_mm": 1231.91,
+    "avg_segment_mm": 3.36,
+    "layer_distribution": {
+      "Top Layer": {
+        "count": 329,
+        "length_mm": 892.42
+      },
+      "Bottom Layer": {
+        "count": 38,
+        "length_mm": 339.47
+      }
+    },
+    "non_45_segment_count": 0,
+    "non_45_ratio_pct": 0.0,
+    "long_diagonal_gt_3mm_count": 0,
+    "component_passthrough_count": 0,
+    "fragment_lt_0_5mm_count": 0,
+    "fragment_ratio_pct": 0.0,
+    "fragment_length_mm": 0.0,
+    "fragment_length_ratio_pct": 0.0,
+    "bends_45_count": 228,
+    "bends_90_count": 0,
+    "bends_acute_foldback_count": 0,
+    "t_junction_node_count": 0,
+    "noise_vertex_count": 219,
+    "non_gnd_via_count": 111,
+    "return_via_le_1mm_count": 19,
+    "return_via_le_1mm_pct": 17.12,
+    "agnd_segment_count": 0,
+    "pgnd_segment_count": 0
+  },
+  "cost_score": {
+    "total": 78331.91,
+    "breakdown": {
+      "length_mm_x1": 1231.91,
+      "fatal_angles_x500": 0,
+      "bends_x50": 11400,
+      "fragments_x200": 0,
+      "noise_vertices_x300": 65700,
+      "long_diagonals_x150": 0,
+      "component_passthroughs_x300": 0
+    }
+  },
+  "violations_sample": {
+    "non_45_segments": [],
+    "long_diagonal_segments": [],
+    "component_passthroughs": [],
+    "acute_foldbacks": [],
+    "return_vias_over_1mm": [
+      {
+        "id": "03abe0a000171632",
+        "net": "VIN_N",
+        "xy_mm": [
+          30.18,
+          66.5
+        ],
+        "nearest_gnd_via_mm": 12.054
+      },
+      {
+        "id": "13dfc236f5b18463",
+        "net": "VIN_N",
+        "xy_mm": [
+          30.18,
+          67.5
+        ],
+        "nearest_gnd_via_mm": 13.049
+      },
+      {
+        "id": "ecdb8b972ca6c4c2",
+        "net": "VIN_N",
+        "xy_mm": [
+          30.18,
+          73.0
+        ],
+        "nearest_gnd_via_mm": 18.535
+      },
+      {
+        "id": "b66365c2455b40ba",
+        "net": "VIN_N",
+        "xy_mm": [
+          30.18,
+          74.0
+        ],
+        "nearest_gnd_via_mm": 19.533
+      },
+      {
+        "id": "d7d2196b05f25c6f",
+        "net": "VIN_N",
+        "xy_mm": [
+          30.18,
+          80.58
+        ],
+        "nearest_gnd_via_mm": 19.599
+      },
+      {
+        "id": "6110f1c03a0786f1",
+        "net": "VIN_N",
+        "xy_mm": [
+          31.18,
+          66.5
+        ],
+        "nearest_gnd_via_mm": 12.188
+      },
+      {
+        "id": "c3374e34063693ac",
+        "net": "VIN_N",
+        "xy_mm": [
+          31.18,
+          67.5
+        ],
+        "nearest_gnd_via_mm": 13.174
+      },
+      {
+        "id": "aca3b40fc58f88e5",
+        "net": "VIN_N",
+        "xy_mm": [
+          31.18,
+          73.0
+        ],
+        "nearest_gnd_via_mm": 18.623
+      },
+      {
+        "id": "03dac181ee4ed330",
+        "net": "VIN_N",
+        "xy_mm": [
+          31.18,
+          74.0
+        ],
+        "nearest_gnd_via_mm": 19.617
+      },
+      {
+        "id": "2abe522146044c3e",
+        "net": "VIN_N",
+        "xy_mm": [
+          31.18,
+          80.58
+        ],
+        "nearest_gnd_via_mm": 18.64
+      },
+      {
+        "id": "506a3f0e689174a8",
+        "net": "BUCK12",
+        "xy_mm": [
+          15.05,
+          28.75
+        ],
+        "nearest_gnd_via_mm": 3.919
+      },
+      {
+        "id": "9f589fce05812c22",
+        "net": "BUCK12",
+        "xy_mm": [
+          14.0,
+          28.75
+        ],
+        "nearest_gnd_via_mm": 4.845
+      },
+      {
+        "id": "bb75d53d7f3d395f",
+        "net": "BUCK12",
+        "xy_mm": [
+          12.95,
+          28.75
+        ],
+        "nearest_gnd_via_mm": 5.813
+      },
+      {
+        "id": "d100a1310f9182dc",
+        "net": "BUCK12",
+        "xy_mm": [
+          15.12,
+          25.23
+        ],
+        "nearest_gnd_via_mm": 3.585
+      },
+      {
+        "id": "46f8d8585a4ec8a4",
+        "net": "BUCK12",
+        "xy_mm": [
+          16.25,
+          25.16
+        ],
+        "nearest_gnd_via_mm": 2.637
+      },
+      {
+        "id": "b5ee63f06aeb3f2c",
+        "net": "VBUS",
+        "xy_mm": [
+          55.3,
+          56.25
+        ],
+        "nearest_gnd_via_mm": 7.304
+      },
+      {
+        "id": "2d0d46b59b7fe3aa",
+        "net": "VBUS",
+        "xy_mm": [
+          56.4,
+          56.25
+        ],
+        "nearest_gnd_via_mm": 8.404
+      },
+      {
+        "id": "966bbb35c35d39e6",
+        "net": "VBUS",
+        "xy_mm": [
+          57.5,
+          56.25
+        ],
+        "nearest_gnd_via_mm": 9.014
+      },
+      {
+        "id": "c68c41f5f20933c0",
+        "net": "VBUS",
+        "xy_mm": [
+          58.6,
+          56.25
+        ],
+        "nearest_gnd_via_mm": 9.667
+      },
+      {
+        "id": "7fcc2be77ad7def2",
+        "net": "VBUS",
+        "xy_mm": [
+          59.7,
+          56.25
+        ],
+        "nearest_gnd_via_mm": 9.457
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "board_source": "PCB1.epcb2",
+  "gerber_source": "gerber.zip",
+  "passed": true,
+  "checks": {
+    "board_outline": {
+      "passed": true,
+      "board_mm": [
+        160.0,
+        90.0
+      ],
+      "gerber_gko_mm": [
+        160.0,
+        90.0
+      ]
+    },
+    "via_drills": {
+      "passed": true,
+      "board_via_count": 180,
+      "gerber_via_drl_hits": 180,
+      "gerber_via_tools_mm": {
+        "0.3048mm": 180
+      }
+    },
+    "components": {
+      "passed": true,
+      "board_component_count": 147,
+      "flying_probe_component_count": 147
+    },
+    "copper_layer_files": [
+      "Gerber_BottomLayer.GBL",
+      "Gerber_TopLayer.GTL"
+    ]
+  }
+}

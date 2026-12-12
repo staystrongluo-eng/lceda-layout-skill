@@ -1,0 +1,5 @@
+copper 1 116 11599.4 Counter({'Copper': 3807, 'Track': 329, 'TearDrop': 235, 'Pad': 1})
+copper 2 69 12561.0 Counter({'Copper': 1092, 'Track': 38, 'TearDrop': 27})
+72 named nets 0 split
+Gaps 1 [(0.38209, 'SGND', 'RECT_P'), (0.38348, 'GND', 'HB'), (0.38353, 'GND', 'BUCK12'), (0.38354, '+12V', '-12V')]
+Gaps 2 [(0.38354, '+5V', 'GND5'), (0.38354, 'GND', 'BUCK12'), (0.38354, 'GND', 'VBUS'), (0.38354, 'GND', 'VIN_N')]
