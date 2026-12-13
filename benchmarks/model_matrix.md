@@ -10,9 +10,8 @@
 
 ## 独立工程记录 · 2026-12-12
 
-以下两项的模型署名由项目维护者提供。它们记录各自的工程结果，未进行相同输入下的跨模型对照测试。
+以下模型署名由项目维护者提供。本次记录仅反映 Board2 的重布线结果，未进行相同输入下的跨模型对照测试。
 
 | 模型署名 | 宿主 | 工作范围 | 复现与证据 |
 |---|---|---|---|
 | GPT-6.3 | Codex + 嘉立创 EDA 专业版 CLI | FOC_LL Board2 重布线 | [Case 4](../cases/case4_foc_board2/) · [29 区重建与严格 DRC](../cases/case4_foc_board2/expected/drc.json) |
-| GPT-6.3 | Codex + 嘉立创 EDA 专业版 CLI | LLC Rev D 原理图与 PCB | [Case 5](../cases/case5_llc_revd/) · [44 区重建与严格 DRC](../cases/case5_llc_revd/expected/drc.json) |
