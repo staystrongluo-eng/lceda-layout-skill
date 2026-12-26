@@ -152,7 +152,9 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   </tr>
 </table>
 
-> 实机固件、**FOC_LL Studio** 上位机源码与完整闭环实验数据（`20 kHz` 电流环、齿槽 ↓78%、`1058 RPM` 极速、60 s 耐久、板载 `2 kHz` 零延迟随动 48.6 圈）：[源码目录](cases/case1_dual_foc_6layer/FOC_LL/) · [实验测试报告](cases/case1_dual_foc_6layer/FOC_LL/TEST_REPORT.md)
+> **Board1 实板测试（FOC_LL v1.0）**：在 `30 RPM` 指令下，开启齿槽补偿后，M0 / M1 转速波动峰峰值分别由 `44.36 → 10.06 RPM`、`52.82 → 11.87 RPM`，降低约 **77% / 78%**；双轴以 `+500 / -500 RPM` 指令连续运行 `60 s`，实测平均转速为 `+499.3 / -499.6 RPM`，该次运行未报告故障。
+>
+> 实机固件、**FOC_LL Studio** 上位机源码与实验记录（`20 kHz` 电流环、约 `1058 RPM` 实测稳态转速、板载 `2 kHz` 主从随动且不经 USB 转发，实测 `48.6 圈`）：[源码目录](cases/case1_dual_foc_6layer/FOC_LL/) · [实验测试报告](cases/case1_dual_foc_6layer/FOC_LL/TEST_REPORT.md)
 
 **FOC_LL Board2 的重布线由 GPT-6.3 Astra 完成**
 
@@ -162,7 +164,7 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 62 × 42 mm · 133 个元件 · [可编辑工程](cases/case4_foc_board2/input/FOC_LL_Board2.zip) · [前后对比](cases/case4_foc_board2/) · [严格 DRC](cases/case4_foc_board2/expected/drc.json)
 
-发布副本通过嘉立创严格 DRC 和 Gerber 一致性检查。打样前仍需复核回流孔距离和盘中孔工艺。
+发布副本通过嘉立创严格 DRC 和 Gerber 一致性检查。打样前仍需复核回流孔距离和盘中孔工艺。 暂无该重布线副本的公开实板测试记录；上方 Board1 的实测数据不适用于 Board2。
 
 ### Case 2：4 层平衡小车 AI 控制板（`AI HEAD v1.1` · 旧版，非最新版测试）
 
