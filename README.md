@@ -6,9 +6,9 @@
 - `FOC_LL_Demo_v11_16x9.mp4`：1920×1080 · 30fps · 2 分 08 秒完整人声旁白 + 电机实感音效演示视频（约 22 MB）
 - `FOC_LL_Cover_Horizontal16x9.png`：16:9 横屏高清封面（1920×1080）
 - `FOC_LL_Cover_Douyin3x4.png`：3:4 竖屏高清封面（1080×1440）
-- `case1_foc_hw_dual_motor.gif` / `.mp4`：`FOC_LL v1.0`（Board1）俯拍双轮无刷电机台架联调轻量 4:3 动图（360×270，1.03 MB）与完整 H.264 视频（2.28 MB）
-- `case1_foc_dual_host.gif` / `.mp4`：`FOC_LL v1.0`（Board1）双轴实拍与 FOC_LL Studio 上位机实时监控轻量动图（560×315，0.73 MB）与完整视频（6.92 MB）
-- `case1_foc_hw_interact1.gif` / `.mp4`：`FOC_LL v1.0`（Board1）手持拨轮交互实拍片段 1 轻量动图（0.62 MB）与完整 H.264 视频（2.98 MB）
-- `case1_foc_hw_interact2.gif` / `.mp4`：`FOC_LL v1.0`（Board1）手持拨轮交互实拍片段 2 轻量动图（0.59 MB）与完整 H.264 视频（1.64 MB）
+- `case1_foc_dual_host.gif` / `.mp4`：`FOC_LL v1.0`（Board1）双轴实拍与 FOC_LL Studio 上位机实时监控动图（600×338，15fps，8s，2.29 MB）与完整视频（6.92 MB）
+- `case1_foc_hw_interact1.gif` / `.mp4`：`FOC_LL v1.0`（Board1）手持拨轮交互实拍片段 1 动图（10fps，1.13 MB）与完整 H.264 视频（2.98 MB）
+- `case1_foc_hw_interact2.gif` / `.mp4`：`FOC_LL v1.0`（Board1）手持拨轮交互实拍片段 2 动图（10fps，1.04 MB）与完整 H.264 视频（1.64 MB）
+- `case1_foc_hw_dual_motor.gif` / `.mp4`：`FOC_LL v1.0`（Board1）俯拍双轮无刷电机台架联调备用动图（1.03 MB）与完整 H.264 视频（2.28 MB）
 
 > 返回主分支说明：[main / README.md](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/main/README.md)
