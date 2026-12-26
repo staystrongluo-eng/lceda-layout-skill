@@ -1,0 +1,26 @@
+{
+  "net_count": 61,
+  "node_count": 621,
+  "opens": {},
+  "shorts": {},
+  "missing": [],
+  "antenna_copper_mm2": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "reference_gaps_mm": {},
+  "antenna_sample_xyxy_mm": [
+    0,
+    8.96,
+    6.75,
+    30.37
+  ],
+  "antenna_layer_order": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ]
+}

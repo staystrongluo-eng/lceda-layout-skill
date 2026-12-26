@@ -206,6 +206,18 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   </tr>
 </table>
 
+### Case 5 · 平衡车车身主控板（BAL_CAR_CTRL P4E）
+
+**62 × 42 mm · 4 层 · 96 个器件**　ESP32-S3 + 六轴 IMU，通过 CAN 与独立 FOC 驱动板通信。下图来自嘉立创 EDA 专业版的 PCB1 画布与 3D 预览。
+
+| 3D 正面 | 3D 背面 | PCB 布线与铺铜 |
+|:---:|:---:|:---:|
+| [![P4E 正面，ESP32-S3 与电源区](cases/case5_bal_car_ctrl_p4e/images/3d-top.png)](cases/case5_bal_car_ctrl_p4e/images/3d-top.png) | [![P4E 背面，磁吸座焊孔与 CAN 收发器](cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png)](cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png) | [![P4E 走线与覆铜](cases/case5_bal_car_ctrl_p4e/images/pcb.png)](cases/case5_bal_car_ctrl_p4e/images/pcb.png) |
+
+[案例档案](cases/case5_bal_car_ctrl_p4e/) · [孔位和安装尺寸](cases/case5_bal_car_ctrl_p4e/images/mechanical.svg) · [线束与 GPIO](cases/case5_bal_car_ctrl_p4e/hardware/) · [四层铜面](cases/case5_bal_car_ctrl_p4e/images/layers.png) · [绘板要求与检查记录](cases/case5_bal_car_ctrl_p4e/REVIEW.md)
+
+P4D 到 P4E 的顶底层窄地铜候选从 52 处降至 12 处。**工程复核版**，原生严格 DRC 仍有 1 项 CN1 与 U4 间距报错，未放行打样。
+
 ## 官方 CLI 接入与职责分工
 
 本 Skill 已通过 [`tools/cli_bridge.py`](tools/cli_bridge.py) 接入立创EDA专业版官方 CLI（已实测环境：`lceda-pro 4.1.128`），严格遵循官方 `cli-for-ai` 会话生命周期，并与 Python 原生几何质检形成互补：
@@ -308,6 +320,7 @@ Case 1、2 是历史实测归档，仓库未发布原始工程，无法从公开
 | [FOC_LL Board2（Case 1 重布线）](cases/case4_foc_board2/) | 在原双路 FOC 的独立板副本上重新布线 | 1,834 → 1,352 段，短于 0.5 mm 的线段 725 → 0，T 型分叉 18 → 0。29 区覆铜重建，432 个过孔与 Gerber 一致 |
 | `cases/case2_buck_mcu_4layer/` | 4 层 ESP32-S3 + SY8089AAAC 平衡小车 AI 控制板（`64.00 × 39.20 mm`，旧版，非最新版测试） | 原生解析 16,512 条记录 0 错误，Inner1/Inner2 信号线为 0（符合 `RT-04`）；检出 22 段非 45° 走线、30 段 `>3 mm` 长斜线、16 处穿器件中心、326 段 `<0.5 mm` 碎线、25 处 90° 拐角与 13 个 T 型节点（代价分 `366,842.19`）；本机 `lceda-pro 4.1.128` 6 块覆铜重建 + 严格 DRC 通过（`cli_case2_drc.json`，14979 ms） |
 | `cases/case3_conflict_recovery/` | DRC 拥堵聚类与 2 次熔断恢复用例 | 5 条违规去重为 4 条、识别拥堵区并标记 `rip_up_and_reroute`，迭代 `4→4→4` 触发熔断回滚（已实测产出 `triage_breaker_report.json`） |
+| [Case 5 · 平衡车车身主控板 P4E](cases/case5_bal_car_ctrl_p4e/) | 四层 ESP32-S3 主控板，公开图纸与检查记录，工程未公开 | 409 段走线，119 个非地过孔均在 1 mm 内有地孔。严格 DRC 余 1 项器件间距报错 |
 
 ## 验收与实测
 
