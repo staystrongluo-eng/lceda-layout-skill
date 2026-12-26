@@ -204,8 +204,8 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
     <th width="33%" align="center">PCB 布线</th>
   </tr>
   <tr>
-    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-3d-top.png"><img src="cases/case2_buck_mcu_4layer/images/r7-3d-top.png" width="100%" alt="R7 正面，ESP32-S3、按键与接口" /></a></td>
-    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png"><img src="cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png" width="100%" alt="R7 背面，阻容与 J1 孔位" /></a></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-ortho-top-0bee5fa2.png"><img src="cases/case2_buck_mcu_4layer/images/r7-ortho-top-0bee5fa2.png" width="100%" alt="R7 正面，ESP32-S3、按键与接口" /></a></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-ortho-bottom-93faa3b5.png"><img src="cases/case2_buck_mcu_4layer/images/r7-ortho-bottom-93faa3b5.png" width="100%" alt="R7 背面，阻容与 J1 孔位" /></a></td>
     <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-pcb-view.png"><img src="cases/case2_buck_mcu_4layer/images/r7-pcb-view.png" width="100%" alt="R7 顶视图，天线缺口、布线与覆铜" /></a></td>
   </tr>
 </table>
@@ -223,8 +223,8 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
     <th width="33%" align="center">PCB 布线</th>
   </tr>
   <tr>
-    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/3d-top.png"><img src="cases/case5_bal_car_ctrl_p4e/images/3d-top.png" width="100%" alt="P4E 正面，ESP32-S3 与电源区" /></a></td>
-    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png"><img src="cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png" width="100%" alt="P4E 背面，磁吸座焊孔与 CAN 收发器" /></a></td>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-top-1d32c636.png"><img src="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-top-1d32c636.png" width="100%" alt="P4E 正面，ESP32-S3 与电源区" /></a></td>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-bottom-8dfcf022.png"><img src="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-bottom-8dfcf022.png" width="100%" alt="P4E 背面，磁吸座焊孔与 CAN 收发器" /></a></td>
     <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/pcb-view.png"><img src="cases/case5_bal_car_ctrl_p4e/images/pcb-view.png" width="100%" alt="P4E 顶视图，天线禁布区、布线与覆铜" /></a></td>
   </tr>
 </table>

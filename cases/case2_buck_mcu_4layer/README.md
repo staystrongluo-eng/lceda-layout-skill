@@ -10,7 +10,7 @@ R7 通过背面 4P 磁吸座与 P4C 平衡车主控板连接，提供摄像头�
 
 | 2D 正面 · 模组、按键和接口 | 2D 背面 · 阻容与 J1 位置 |
 |:---:|:---:|
-| [![R7 正面正交视图](images/r7-3d-top.png)](images/r7-3d-top.png) | [![R7 背面正交视图](images/r7-3d-bottom.png)](images/r7-3d-bottom.png) |
+| [![R7 正面正交视图](images/r7-ortho-top-0bee5fa2.png)](images/r7-ortho-top-0bee5fa2.png) | [![R7 背面正交视图](images/r7-ortho-bottom-93faa3b5.png)](images/r7-ortho-bottom-93faa3b5.png) |
 
 点击图片可放大。PCB 视图已隐藏标尺，可另查[带标尺的原始画布](images/r7-pcb.png)。正反面图取自嘉立创 EDA 专业版的 3D 预览，采用正交投影。背面按左右翻板方向显示，USB-C 仍朝上。J1 磁吸座仅显示焊盘和丝印轮廓，请按[对位表](expected/r7/p4c-fit.csv)核对触点方向。公开副本已替换本机账户标识，保留器件模型编号。模型显示还取决于本地库和网络环境。
 

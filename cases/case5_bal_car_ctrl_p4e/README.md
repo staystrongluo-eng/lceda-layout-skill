@@ -12,7 +12,7 @@ ESP32-S3 通过 SPI 读取六轴 IMU，通过 CAN 与独立的 FOC 驱动板通�
 
 | 2D 正面 · ESP32-S3、IMU 与两路降压 | 2D 背面 · CAN、磁吸供电及保护器件 |
 |:---:|:---:|
-| [![P4E 正面正交视图，左侧为 ESP32-S3](images/3d-top.png)](images/3d-top.png) | [![P4E 背面正交视图，中央为 J3 的四个焊孔](images/3d-bottom.png)](images/3d-bottom.png) |
+| [![P4E 正面正交视图，左侧为 ESP32-S3](images/p4e-ortho-top-1d32c636.png)](images/p4e-ortho-top-1d32c636.png) | [![P4E 背面正交视图，中央为 J3 的四个焊孔](images/p4e-ortho-bottom-8dfcf022.png)](images/p4e-ortho-bottom-8dfcf022.png) |
 
 正反面图截自嘉立创 EDA 专业版 4.1.140 的 3D 预览，采用正交投影。背面按左右翻板方向显示，J3 的 1 脚在右侧。背面 J3 仅显示焊孔和丝印，磁吸座本体高度、配对行程与壳体干涉需另行核对。
 
