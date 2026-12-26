@@ -140,18 +140,42 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   </tr>
 </table>
 
-**`FOC_LL v1.0`（Board1）实板焊接与联调实拍**（仅供原板参考，不适用于下方 Board2 重布线副本）
+**`FOC_LL v1.0`（Board1）实板焊接与联调实拍**（仅供原板参考，不适用于下方 Board2 重布线副本；动图托管于 `media` 孤儿分支，点击可看完整 MP4）
 
 <table>
   <tr>
     <th width="50%" align="center">实板上电特写（透明 3D 打印底壳 + 指示灯点亮）</th>
-    <th width="50%" align="center">双轮无刷电机台架联调实拍</th>
+    <th width="50%" align="center">双轮无刷电机台架联调实拍（4:3 动图 · 点击看原视频）</th>
   </tr>
   <tr>
     <td width="50%" align="center"><a href="docs/images/case1_foc_hw_bench.jpg"><img src="docs/images/case1_foc_hw_bench.jpg" alt="FOC_LL v1.0 实板上电特写" width="100%" /></a></td>
-    <td width="50%" align="center"><a href="docs/images/case1_foc_hw_dual_motor.jpg"><img src="docs/images/case1_foc_hw_dual_motor.jpg" alt="FOC_LL v1.0 双轮无刷电机联调实拍" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_dual_motor.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_hw_dual_motor.gif" alt="FOC_LL v1.0 双轮无刷电机台架联调动图" width="100%" /></a></td>
   </tr>
 </table>
+
+<p align="center">
+  <a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4">
+    <img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_dual_host.gif" alt="FOC_LL v1.0 双轴实拍与 FOC_LL Studio 上位机实时监控动图" width="100%" />
+  </a>
+  <br />
+  <sub>双轴电机实拍与 <strong>FOC_LL Studio</strong> 上位机实时监控（点击观看 1080p 同步原声完整 MP4）</sub>
+</p>
+
+<details>
+<summary>展开查看手持拨轮交互实拍动图（2 段 · 点击可看完整 MP4）</summary>
+
+<table>
+  <tr>
+    <th width="50%" align="center">手持拨轮交互实拍 1</th>
+    <th width="50%" align="center">手持拨轮交互实拍 2</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_hw_interact1.gif" alt="FOC_LL v1.0 手持拨轮交互实拍 1" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_hw_interact2.gif" alt="FOC_LL v1.0 手持拨轮交互实拍 2" width="100%" /></a></td>
+  </tr>
+</table>
+
+</details>
 
 > **Board1 实板测试（FOC_LL v1.0）**：在 `30 RPM` 指令下，开启齿槽补偿后，M0 / M1 转速波动峰峰值分别由 `44.36 → 10.06 RPM`、`52.82 → 11.87 RPM`，降低约 **77% / 78%**；双轴以 `+500 / -500 RPM` 指令连续运行 `60 s`，实测平均转速为 `+499.3 / -499.6 RPM`，该次运行未报告故障。
 >
