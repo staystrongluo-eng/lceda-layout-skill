@@ -1,0 +1,6 @@
+/input/AI_HEAD_R7.zip binary
+/images/r7-*.png binary
+/expected/r7/*.csv text eol=lf
+/expected/r7/*.json text eol=lf
+/*.csv text eol=lf
+/SHA256SUMS text eol=lf

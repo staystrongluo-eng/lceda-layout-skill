@@ -2,7 +2,7 @@
 
 **BAL_CAR_CTRL · 62 × 42 mm · 4 层 · 96 个器件 · 2026-12-26**
 
-ESP32-S3 通过 SPI 读取六轴 IMU，通过 CAN 与独立的 FOC 驱动板通信。车身主控板还为前后防跌落传感器和磁吸语音头提供接口。仓库另有 [AI 头板旧版](../case2_buck_mcu_4layer/) 和 [FOC_LL 驱动板 Board2](../case4_foc_board2/)，三块板的接口编号各自独立。
+ESP32-S3 通过 SPI 读取六轴 IMU，通过 CAN 与独立的 FOC 驱动板通信。车身主控板还为前后防跌落传感器和磁吸语音头提供接口。仓库另有 [AI HEAD R7 扩展板](../case2_buck_mcu_4layer/) 和 [FOC_LL 驱动板 Board2](../case4_foc_board2/)，三块板的接口编号各自独立。P4E 的 J3.1 至 J3.4 依次对应 R7 底面 J1.4 至 J1.1，详见[孔位与磁吸对照](../case2_buck_mcu_4layer/DESIGN.md)。
 
 > **工程复核版，暂未放行打样。** 30 个铺铜区重建成功。[原生严格 DRC](expected/drc.json) 仍有 1 项 CN1 与 U4 的器件间距报错。整机射频、载流和温升待实测。
 

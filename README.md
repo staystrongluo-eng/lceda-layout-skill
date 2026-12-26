@@ -191,20 +191,17 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 发布副本通过嘉立创严格 DRC 和 Gerber 一致性检查。打样前仍需复核回流孔距离和盘中孔工艺。 暂无该重布线副本的公开实板测试记录；上方 Board1 的实测数据不适用于 Board2。
 
-### Case 2：4 层平衡小车 AI 控制板（`AI HEAD v1.1` · 旧版，非最新版测试）
+### Case 2 · 平衡小车 AI 扩展板（AI HEAD R7）
 
-<table>
-  <tr>
-    <th width="33%" align="center">3D 顶层渲染（ESP32-S3 + 音频/屏/摄像头）</th>
-    <th width="33%" align="center">3D 底层渲染（磁吸 Dock + 阻容布局）</th>
-    <th width="33%" align="center">2D 顶层走线与 4 层铺铜</th>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><img src="docs/images/case2_car_3d_top.png" alt="Case 2 3D Top" width="100%" /></td>
-    <td width="33%" align="center"><img src="docs/images/case2_car_3d_bottom.png" alt="Case 2 3D Bottom" width="100%" /></td>
-    <td width="33%" align="center"><img src="docs/images/case2_car_pcb_layout.png" alt="Case 2 2D Layout" width="100%" /></td>
-  </tr>
-</table>
+[查看案例与复现步骤](cases/case2_buck_mcu_4layer/) · [下载嘉立创可编辑工程](cases/case2_buck_mcu_4layer/input/AI_HEAD_R7.zip) · [画板任务书](cases/case2_buck_mcu_4layer/DESIGN.md) · [器件清单](cases/case2_buck_mcu_4layer/parts.csv) · [引脚表](cases/case2_buck_mcu_4layer/pinout.csv)
+
+四层 ESP32-S3 扩展板，带摄像头、LCD 和音频接口。主体 62 × 42 mm，四孔中心距 55 × 35 mm。底面 4P 磁吸座按 P4C 与 [P4E 主控板](cases/case5_bal_car_ctrl_p4e/)的孔位设计，四个孔和四个触点的[设计坐标逐一吻合](cases/case2_buck_mcu_4layer/expected/r7/p4c-fit.csv)。
+
+| 嘉立创 EDA · PCB | 3D 正面 | 3D 背面 |
+|:---:|:---:|:---:|
+| [![R7 走线与覆铜](cases/case2_buck_mcu_4layer/images/r7-pcb.png)](cases/case2_buck_mcu_4layer/images/r7-pcb.png) | [![R7 正面器件](cases/case2_buck_mcu_4layer/images/r7-3d-top.png)](cases/case2_buck_mcu_4layer/images/r7-3d-top.png) | [![R7 背面与 J1 孔位](cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png)](cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png) |
+
+从 R6 到 R7，走线由 739 段降至 660 段，总长缩短 57.41 mm。公开包解压后重建 27 区覆铜，[严格 DRC 通过](cases/case2_buck_mcu_4layer/expected/r7/drc.json)。背面 J1 仅显示焊盘和轮廓。118 处焊盘出线、3 处器件中心穿越及实物叠装仍需复核。[查看 v1.1 历史记录](cases/case2_buck_mcu_4layer/V1.1.md)
 
 ### Case 5 · 平衡车车身主控板（BAL_CAR_CTRL P4E）
 
@@ -229,7 +226,8 @@ P4D 到 P4E 的顶底层窄地铜候选从 52 处降至 12 处。**工程复核�
   4. `lceda-pro session close --session <id> --destroy`：任务结束后自动清理无头会话，不干扰用户可见窗口。
   - **本机双案例实测证据**：
     - Case 1（6 层 `FOC_LL`）：官方 CLI 严格 DRC 通过（[`benchmarks/logs/cli_case1_drc.json`](benchmarks/logs/cli_case1_drc.json)，`passed: true`，耗时 `6194 ms`）。
-    - Case 2（4 层平衡小车）：官方 CLI 全部 6 块覆铜重建成功 + 严格 DRC 通过（[`benchmarks/logs/cli_case2_drc.json`](benchmarks/logs/cli_case2_drc.json)，`repourOk: 6`，`passed: true`，耗时 `14979 ms`）。
+    - Case 2（历史版 AI HEAD v1.1）：官方 CLI 全部 6 块覆铜重建成功 + 严格 DRC 通过（[`benchmarks/logs/cli_case2_drc.json`](benchmarks/logs/cli_case2_drc.json)，`repourOk: 6`，`passed: true`，耗时 `14979 ms`）。
+    - [Case 2 · AI HEAD R7](cases/case2_buck_mcu_4layer/expected/r7/drc.json) 在嘉立创 EDA 专业版 4.1.140 下从公开工程重建 27 个铜区，严格 DRC 通过。
 - **Python 原生工具链分工（补齐官方 DRC 盲区）**：
   - 官方 DRC 仅检查电气/间距/连通性，不检查“拉长斜线、穿电容中心、T 型分叉、碎线段、回流地孔过远”等工程工艺缺陷；因此由 `epru_reader.py` + `route_score.py` 直接解析 `.eprj3` / `.epro2` / `.epru` 进行几何与美学量化评分，并配合 `extract_layout.py`、`drc_triage.py` 与 `gerber_gate.py` 完成全流程闭环。
 
@@ -312,13 +310,13 @@ python -m unittest discover -s tests -v
 
 ## 测试案例与预期结果
 
-Case 1、2 是历史实测归档，仓库未发布原始工程，无法从公开文件重跑原案例。公开复现实板质检请用 [Case 4 · Board2](cases/case4_foc_board2/)；Case 3 是熔断逻辑的样例，不代表在实板上完成回滚。
+公开工程可从 [Case 2 · 四层 AI HEAD R7](cases/case2_buck_mcu_4layer/) 或 [Case 4 · 六层 FOC_LL Board2](cases/case4_foc_board2/) 开始复核。Case 1 原板和 Case 2 v1.1 仅保留历史实测，Case 3 用样例验证熔断逻辑。
 
 | 案例目录 | 定位 | 预期结果 |
 |---|---|---|
 | `cases/case1_dual_foc_6layer/` | 真实已打样 6 层双路 FOC 板（`FOC_LL`，62.00 × 42.00 mm，由 Gemini 4 Neon 超高 + Google Antigravity 完成设计） | 原生解析 27,029 条记录 0 错误；检出 725 段 `<0.5 mm` 碎线段、48 处 90° 拐角、12 处锐角回折、1 段 `>3 mm` 长斜线与 8 处穿器件中心（代价分 `656,534.5`）；Gerber 闸门 100% 一致通过；本机 `lceda-pro 4.1.128` 严格 DRC 通过（`cli_case1_drc.json`，6194 ms） |
 | [FOC_LL Board2（Case 1 重布线）](cases/case4_foc_board2/) | 在原双路 FOC 的独立板副本上重新布线 | 1,834 → 1,352 段，短于 0.5 mm 的线段 725 → 0，T 型分叉 18 → 0。29 区覆铜重建，432 个过孔与 Gerber 一致 |
-| `cases/case2_buck_mcu_4layer/` | 4 层 ESP32-S3 + SY8089AAAC 平衡小车 AI 控制板（`64.00 × 39.20 mm`，旧版，非最新版测试） | 原生解析 16,512 条记录 0 错误，Inner1/Inner2 信号线为 0（符合 `RT-04`）；检出 22 段非 45° 走线、30 段 `>3 mm` 长斜线、16 处穿器件中心、326 段 `<0.5 mm` 碎线、25 处 90° 拐角与 13 个 T 型节点（代价分 `366,842.19`）；本机 `lceda-pro 4.1.128` 6 块覆铜重建 + 严格 DRC 通过（`cli_case2_drc.json`，14979 ms） |
+| [AI HEAD R7（Case 2）](cases/case2_buck_mcu_4layer/) | 四层 ESP32-S3 + SY8089AAAC，含三页原理图和 PCB | 6,800 条记录解析无错误，114 个元件、83 个网络。内层信号线、短于 0.5 mm 的线段和直角转弯均为 0。167 个非地过孔在 1 mm 内均有地孔。详见[布线评分](cases/case2_buck_mcu_4layer/expected/r7/audit.json) |
 | `cases/case3_conflict_recovery/` | DRC 拥堵聚类与 2 次熔断恢复用例 | 5 条违规去重为 4 条、识别拥堵区并标记 `rip_up_and_reroute`，迭代 `4→4→4` 触发熔断回滚（已实测产出 `triage_breaker_report.json`） |
 | [Case 5 · 平衡车车身主控板 P4E](cases/case5_bal_car_ctrl_p4e/) | 四层 ESP32-S3 主控板，公开图纸与检查记录，工程未公开 | 409 段走线，119 个非地过孔均在 1 mm 内有地孔。严格 DRC 余 1 项器件间距报错 |
 
