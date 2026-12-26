@@ -155,7 +155,7 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 <p align="center">
   <a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4">
-    <img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/98599c70588a82f15b2b344bcfed6bd0a7ec4f00/case1_foc_dual_host.gif" alt="FOC_LL v1.0 双轴实拍与 FOC_LL Studio 上位机实时监控动图" width="100%" />
+    <img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/bceac07ba5e58de196389f669cc6bfa72df62a62/case1_foc_dual_host.gif" alt="FOC_LL v1.0 双轴实拍与 FOC_LL Studio 上位机实时监控动图" width="100%" />
   </a>
   <br />
   <sub>双轴电机实拍与 <strong>FOC_LL Studio</strong> 上位机实时监控（点击观看 1080p 同步原声完整 MP4）</sub>
@@ -170,8 +170,8 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
     <th width="50%" align="center">手持拨轮交互实拍 2</th>
   </tr>
   <tr>
-    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/98599c70588a82f15b2b344bcfed6bd0a7ec4f00/case1_foc_hw_interact1.gif" alt="FOC_LL v1.0 手持拨轮交互实拍 1" width="100%" /></a></td>
-    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/98599c70588a82f15b2b344bcfed6bd0a7ec4f00/case1_foc_hw_interact2.gif" alt="FOC_LL v1.0 手持拨轮交互实拍 2" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/bceac07ba5e58de196389f669cc6bfa72df62a62/case1_foc_hw_interact1.gif" alt="FOC_LL v1.0 手持拨轮交互实拍 1" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/bceac07ba5e58de196389f669cc6bfa72df62a62/case1_foc_hw_interact2.gif" alt="FOC_LL v1.0 手持拨轮交互实拍 2" width="100%" /></a></td>
   </tr>
 </table>
 
