@@ -46,19 +46,19 @@ python tools/gerber_gate.py --board cases/case1_dual_foc_6layer/expected/board.j
 
 > 以下实拍对应原板 `FOC_LL v1.0`（Board1），不代表独立重布线版 [Case 4 · Board2](../case4_foc_board2/) 的打样或实测结果。
 
-| 实板上电特写（透明 3D 打印底壳 + 指示灯点亮） | 双轮无刷电机台架联调实拍（4:3 动图 · 点击看原视频） |
+| 实板上电特写（透明 3D 打印底壳 + 指示灯点亮） | 双轮无刷电机台架联调实拍 |
 |:---:|:---:|
-| [![FOC_LL v1.0 实板上电特写](../../docs/images/case1_foc_hw_bench.jpg)](../../docs/images/case1_foc_hw_bench.jpg) | [![FOC_LL v1.0 双轮无刷电机台架联调动图](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_hw_dual_motor.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_dual_motor.mp4) |
+| [![FOC_LL v1.0 实板上电特写](../../docs/images/case1_foc_hw_bench.jpg)](../../docs/images/case1_foc_hw_bench.jpg) | [![FOC_LL v1.0 双轮无刷电机台架联调实拍](../../docs/images/case1_foc_hw_dual_motor.jpg)](../../docs/images/case1_foc_hw_dual_motor.jpg) |
 
 双轴实拍与 **FOC_LL Studio** 上位机实时监控（点击观看 1080p 同步原声完整 MP4）：
 
-[![FOC_LL v1.0 双轴实拍与上位机实时监控](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_dual_host.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4)
+[![FOC_LL v1.0 双轴实拍与上位机实时监控](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/98599c70588a82f15b2b344bcfed6bd0a7ec4f00/case1_foc_dual_host.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4)
 
 | 手持拨轮交互实拍 1（点击看原视频） | 手持拨轮交互实拍 2（点击看原视频） |
 |:---:|:---:|
-| [![FOC_LL v1.0 手持拨轮交互实拍 1](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_hw_interact1.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4) | [![FOC_LL v1.0 手持拨轮交互实拍 2](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/media/case1_foc_hw_interact2.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4) |
+| [![FOC_LL v1.0 手持拨轮交互实拍 1](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/98599c70588a82f15b2b344bcfed6bd0a7ec4f00/case1_foc_hw_interact1.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4) | [![FOC_LL v1.0 手持拨轮交互实拍 2](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/98599c70588a82f15b2b344bcfed6bd0a7ec4f00/case1_foc_hw_interact2.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4) |
 
-已接 XT30 电源、USB-C、双路电机相线与编码器线束，板载指示灯正常点亮。静态备份图仍保留于 `docs/images/case1_foc_hw_dual_motor.jpg`。
+已接 XT30 电源、USB-C、双路电机相线与编码器线束，板载指示灯正常点亮。
 
 ## 6. 实机固件、上位机与闭环实验数据（`FOC_LL v2.0.0`）
 
