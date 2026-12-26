@@ -199,8 +199,8 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 <table>
   <tr>
-    <th width="33%" align="center">3D 正面</th>
-    <th width="33%" align="center">3D 背面</th>
+    <th width="33%" align="center">2D 正面</th>
+    <th width="33%" align="center">2D 背面</th>
     <th width="33%" align="center">PCB 布线</th>
   </tr>
   <tr>
@@ -212,14 +212,14 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 从 R6 到 R7，走线由 739 段降至 660 段，总长缩短 57.41 mm。公开包解压后重建 27 区覆铜，[严格 DRC 通过](cases/case2_buck_mcu_4layer/expected/r7/drc.json)。背面 J1 仅显示焊盘和轮廓。118 处焊盘出线、3 处器件中心穿越及实物叠装仍需复核。[查看 v1.1 历史记录](cases/case2_buck_mcu_4layer/V1.1.md)
 
-### Case 5 · 平衡车车身主控板（BAL_CAR_CTRL P4E）
+### Case 5 · 平衡车主控板（BAL_CAR_CTRL P4E）
 
-**62 × 42 mm · 4 层 · 96 个器件**　ESP32-S3 + 六轴 IMU，通过 CAN 与独立 FOC 驱动板通信。下图来自嘉立创 EDA 专业版的 PCB1 画布与 3D 预览。
+**62 × 42 mm · 4 层 · 96 个器件**　ESP32-S3 + 六轴 IMU，通过 CAN 与独立 FOC 驱动板通信。正反面图取自嘉立创 EDA 专业版的 3D 预览，采用正交投影。
 
 <table>
   <tr>
-    <th width="33%" align="center">3D 正面</th>
-    <th width="33%" align="center">3D 背面</th>
+    <th width="33%" align="center">2D 正面</th>
+    <th width="33%" align="center">2D 背面</th>
     <th width="33%" align="center">PCB 布线</th>
   </tr>
   <tr>
@@ -336,7 +336,7 @@ python -m unittest discover -s tests -v
 | [FOC_LL Board2（Case 1 重布线）](cases/case4_foc_board2/) | 在原双路 FOC 的独立板副本上重新布线 | 1,834 → 1,352 段，短于 0.5 mm 的线段 725 → 0，T 型分叉 18 → 0。29 区覆铜重建，432 个过孔与 Gerber 一致 |
 | [AI HEAD R7（Case 2）](cases/case2_buck_mcu_4layer/) | 四层 ESP32-S3 + SY8089AAAC，含三页原理图和 PCB | 6,800 条记录解析无错误，114 个元件、83 个网络。内层信号线、短于 0.5 mm 的线段和直角转弯均为 0。167 个非地过孔在 1 mm 内均有地孔。详见[布线评分](cases/case2_buck_mcu_4layer/expected/r7/audit.json) |
 | `cases/case3_conflict_recovery/` | DRC 拥堵聚类与 2 次熔断恢复用例 | 5 条违规去重为 4 条、识别拥堵区并标记 `rip_up_and_reroute`，迭代 `4→4→4` 触发熔断回滚（已实测产出 `triage_breaker_report.json`） |
-| [Case 5 · 平衡车车身主控板 P4E](cases/case5_bal_car_ctrl_p4e/) | 四层 ESP32-S3 主控板，公开图纸与检查记录，工程未公开 | 409 段走线，119 个非地过孔均在 1 mm 内有地孔。严格 DRC 余 1 项器件间距报错 |
+| [Case 5 · 平衡车主控板 P4E](cases/case5_bal_car_ctrl_p4e/) | 四层 ESP32-S3 主控板，公开图纸与检查记录，工程未公开 | 409 段走线，119 个非地过孔均在 1 mm 内有地孔。严格 DRC 余 1 项器件间距报错 |
 
 ## 验收与实测
 

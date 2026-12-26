@@ -1,8 +1,8 @@
-# Case 5 · 平衡车车身主控板 P4E
+# Case 5 · 平衡车主控板 P4E
 
 **BAL_CAR_CTRL · 62 × 42 mm · 4 层 · 96 个器件 · 2026-12-26**
 
-ESP32-S3 通过 SPI 读取六轴 IMU，通过 CAN 与独立的 FOC 驱动板通信。车身主控板还为前后防跌落传感器和磁吸语音头提供接口。仓库另有 [AI HEAD R7 扩展板](../case2_buck_mcu_4layer/) 和 [FOC_LL 驱动板 Board2](../case4_foc_board2/)，三块板的接口编号各自独立。P4E 的 J3.1 至 J3.4 依次对应 R7 底面 J1.4 至 J1.1，详见[孔位与磁吸对照](../case2_buck_mcu_4layer/DESIGN.md)。
+ESP32-S3 通过 SPI 读取六轴 IMU，通过 CAN 与独立的 FOC 驱动板通信。主控板还为前后防跌落传感器和磁吸语音头提供接口。仓库另有 [AI HEAD R7 扩展板](../case2_buck_mcu_4layer/) 和 [FOC_LL 驱动板 Board2](../case4_foc_board2/)，三块板的接口编号各自独立。P4E 的 J3.1 至 J3.4 依次对应 R7 底面 J1.4 至 J1.1，详见[孔位与磁吸对照](../case2_buck_mcu_4layer/DESIGN.md)。
 
 > **工程复核版，暂未放行打样。** 30 个铺铜区重建成功。[原生严格 DRC](expected/drc.json) 仍有 1 项 CN1 与 U4 的器件间距报错。整机射频、载流和温升待实测。
 
@@ -10,11 +10,11 @@ ESP32-S3 通过 SPI 读取六轴 IMU，通过 CAN 与独立的 FOC 驱动板通�
 
 ## 嘉立创 EDA 专业版视图
 
-| 正面 · ESP32-S3、IMU 与两路降压 | 背面 · CAN、磁吸供电及保护器件 |
+| 2D 正面 · ESP32-S3、IMU 与两路降压 | 2D 背面 · CAN、磁吸供电及保护器件 |
 |:---:|:---:|
-| [![P4E 正面 3D 预览，左侧为 ESP32-S3](images/3d-top.png)](images/3d-top.png) | [![P4E 背面 3D 预览，中央为 J3 的四个焊孔](images/3d-bottom.png)](images/3d-bottom.png) |
+| [![P4E 正面正交视图，左侧为 ESP32-S3](images/3d-top.png)](images/3d-top.png) | [![P4E 背面正交视图，中央为 J3 的四个焊孔](images/3d-bottom.png)](images/3d-bottom.png) |
 
-两张图直接截自嘉立创 EDA 专业版 4.1.140 的 PCB1 三维预览。背面 J3 仅显示焊孔和丝印，磁吸座本体高度、配对行程与壳体干涉需另行核对。
+正反面图截自嘉立创 EDA 专业版 4.1.140 的 3D 预览，采用正交投影。背面按左右翻板方向显示，J3 的 1 脚在右侧。背面 J3 仅显示焊孔和丝印，磁吸座本体高度、配对行程与壳体干涉需另行核对。
 
 [![P4E 的 PCB1 原生画布，顶层为当前层，可见板框、走线、铺铜和禁布区](images/pcb-view.png)](images/pcb-view.png)
 
