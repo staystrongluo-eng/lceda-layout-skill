@@ -6,13 +6,13 @@
 
 R7 通过背面 4P 磁吸座与 P4C 平衡车主控板连接，提供摄像头、LCD、麦克风、扬声器和 USB-C 接口。公开包内含三页原理图和已布线的 PCB1。解压后，用嘉立创 EDA 专业版打开 `AI_HEAD_R7/AI_HEAD_R7.eprj3`。本次未发布 Gerber。
 
-[![嘉立创 EDA 专业版内的 AI HEAD R7 板框、布线与覆铜](images/r7-pcb.png)](images/r7-pcb.png)
+[![嘉立创 EDA 专业版内的 AI HEAD R7 板框、布线与覆铜](images/r7-pcb-view.png)](images/r7-pcb-view.png)
 
 | 3D 正面 · 模组、按键和接口 | 3D 背面 · 阻容与 J1 位置 |
 |:---:|:---:|
 | [![R7 正面三维预览](images/r7-3d-top.png)](images/r7-3d-top.png) | [![R7 背面三维预览](images/r7-3d-bottom.png)](images/r7-3d-bottom.png) |
 
-点击图片查看嘉立创 EDA 原始截图。背面视角已翻板。J1 磁吸座在原生 3D 预览中只显示焊盘和丝印轮廓，请按[对位表](expected/r7/p4c-fit.csv)核对触点方向。公开副本已替换本机账户标识，保留器件模型编号。模型显示还取决于本地库和网络环境。
+点击图片可放大。PCB 视图已隐藏标尺，可另查[带标尺的原始画布](images/r7-pcb.png)。背面视角已翻板。J1 磁吸座在原生 3D 预览中只显示焊盘和丝印轮廓，请按[对位表](expected/r7/p4c-fit.csv)核对触点方向。公开副本已替换本机账户标识，保留器件模型编号。模型显示还取决于本地库和网络环境。
 
 ## 复刻时先核对这三项
 

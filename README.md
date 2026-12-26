@@ -197,9 +197,18 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 四层 ESP32-S3 扩展板，带摄像头、LCD 和音频接口。主体 62 × 42 mm，四孔中心距 55 × 35 mm。底面 4P 磁吸座按 P4C 与 [P4E 主控板](cases/case5_bal_car_ctrl_p4e/)的孔位设计，四个孔和四个触点的[设计坐标逐一吻合](cases/case2_buck_mcu_4layer/expected/r7/p4c-fit.csv)。
 
-| 嘉立创 EDA · PCB | 3D 正面 | 3D 背面 |
-|:---:|:---:|:---:|
-| [![R7 走线与覆铜](cases/case2_buck_mcu_4layer/images/r7-pcb.png)](cases/case2_buck_mcu_4layer/images/r7-pcb.png) | [![R7 正面器件](cases/case2_buck_mcu_4layer/images/r7-3d-top.png)](cases/case2_buck_mcu_4layer/images/r7-3d-top.png) | [![R7 背面与 J1 孔位](cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png)](cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png) |
+<table>
+  <tr>
+    <th width="33%" align="center">3D 正面</th>
+    <th width="33%" align="center">3D 背面</th>
+    <th width="33%" align="center">PCB 布线</th>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-3d-top.png"><img src="cases/case2_buck_mcu_4layer/images/r7-3d-top.png" width="100%" alt="R7 正面，ESP32-S3、按键与接口" /></a></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png"><img src="cases/case2_buck_mcu_4layer/images/r7-3d-bottom.png" width="100%" alt="R7 背面，阻容与 J1 孔位" /></a></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-pcb-view.png"><img src="cases/case2_buck_mcu_4layer/images/r7-pcb-view.png" width="100%" alt="R7 顶视图，天线缺口、布线与覆铜" /></a></td>
+  </tr>
+</table>
 
 从 R6 到 R7，走线由 739 段降至 660 段，总长缩短 57.41 mm。公开包解压后重建 27 区覆铜，[严格 DRC 通过](cases/case2_buck_mcu_4layer/expected/r7/drc.json)。背面 J1 仅显示焊盘和轮廓。118 处焊盘出线、3 处器件中心穿越及实物叠装仍需复核。[查看 v1.1 历史记录](cases/case2_buck_mcu_4layer/V1.1.md)
 
@@ -207,9 +216,18 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 **62 × 42 mm · 4 层 · 96 个器件**　ESP32-S3 + 六轴 IMU，通过 CAN 与独立 FOC 驱动板通信。下图来自嘉立创 EDA 专业版的 PCB1 画布与 3D 预览。
 
-| 3D 正面 | 3D 背面 | PCB 布线与铺铜 |
-|:---:|:---:|:---:|
-| [![P4E 正面，ESP32-S3 与电源区](cases/case5_bal_car_ctrl_p4e/images/3d-top.png)](cases/case5_bal_car_ctrl_p4e/images/3d-top.png) | [![P4E 背面，磁吸座焊孔与 CAN 收发器](cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png)](cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png) | [![P4E 走线与覆铜](cases/case5_bal_car_ctrl_p4e/images/pcb.png)](cases/case5_bal_car_ctrl_p4e/images/pcb.png) |
+<table>
+  <tr>
+    <th width="33%" align="center">3D 正面</th>
+    <th width="33%" align="center">3D 背面</th>
+    <th width="33%" align="center">PCB 布线</th>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/3d-top.png"><img src="cases/case5_bal_car_ctrl_p4e/images/3d-top.png" width="100%" alt="P4E 正面，ESP32-S3 与电源区" /></a></td>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png"><img src="cases/case5_bal_car_ctrl_p4e/images/3d-bottom.png" width="100%" alt="P4E 背面，磁吸座焊孔与 CAN 收发器" /></a></td>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/pcb-view.png"><img src="cases/case5_bal_car_ctrl_p4e/images/pcb-view.png" width="100%" alt="P4E 顶视图，天线禁布区、布线与覆铜" /></a></td>
+  </tr>
+</table>
 
 [案例档案](cases/case5_bal_car_ctrl_p4e/) · [孔位和安装尺寸](cases/case5_bal_car_ctrl_p4e/images/mechanical.svg) · [线束与 GPIO](cases/case5_bal_car_ctrl_p4e/hardware/) · [四层铜面](cases/case5_bal_car_ctrl_p4e/images/layers.png) · [绘板要求与检查记录](cases/case5_bal_car_ctrl_p4e/REVIEW.md)
 
