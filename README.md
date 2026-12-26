@@ -12,7 +12,7 @@
 
 ## 一句话定位
 
-本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、4/6 层板叠层与分地铺铜范式、四阶段布局布线闭环、反例拦截与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
+本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、2/4/6 层板叠层与分地铺铜范式、四阶段布局布线闭环、反例拦截与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
 
 ## 全流程演示视频
 
@@ -73,7 +73,7 @@
 | 文件 / 目录 | 角色 | 涵盖内容与触发时机 |
 |---|---|---|
 | **[`SKILL.md`](SKILL.md)** | **Skill 主入口（常驻加载）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 强门禁（含网表封装防呆）、7 条全局布线红线、独立审板模式（Review Mode）及按需路由表 |
-| **[`references/stackup_power.md`](references/stackup_power.md)** | **按需模块：叠层与基础电源** | 4/6 层叠层分配、AGND/PGND/GND 单点接地、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线 |
+| **[`references/stackup_power.md`](references/stackup_power.md)** | **按需模块：叠层与基础电源** | 2/4/6 层叠层分配、AGND/PGND/GND 单点接地、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线 |
 | **[`references/power_topologies.md`](references/power_topologies.md)** | **按需模块：电源板多拓扑规范** | 反激（RCD/Y 电容/辅助绕组）、LLC（谐振腔/SR 开尔文检测）、PFC/SiC/GaN 并联对称、AC-DC 安规隔离与 EMI 单向流 |
 | **[`references/motor_bms.md`](references/motor_bms.md)** | **按需模块：电机驱动与 BMS** | 三相半桥对称、高频母线吸收、驱动与相线隔离、开尔文相电流采样、BMS 电芯均衡热隔离与背靠背 MOS 均流 |
 | **[`references/high_speed_digital.md`](references/high_speed_digital.md)** | **按需模块：高速数字与显控板** | DDR/MIPI/HDMI/千兆网/USB3 阻抗匹配、禁跨参考层分割、3W 蛇形等长绕线、AC 耦合电容挖空与低 Stub |
@@ -81,10 +81,11 @@
 | **[`references/analog_sensor_audio.md`](references/analog_sensor_audio.md)** | **按需模块：高精度模拟与音频** | 24-bit ADC/传感器模数分区与单点汇地、保护环、防热电动势对称、独立 VREF、I2S 时钟包地与 D 类功放滤波 |
 | **[`references/industrial_auto.md`](references/industrial_auto.md)** | **按需模块：工业总线与车载抗扰** | RS485/CAN-FD/PoE/车载抛负载 GDT→退耦→TVS 三级防护、隔离器全层净空、PE 机壳地单点泄放与 120 Ω 差分 |
 | **[`references/ei_dfm_mech.md`](references/ei_dfm_mech.md)** | **按需模块：常规电气/DFM/结构** | 开尔文采样、TVS/ESD 串联顺序、天线与电感净空、Via→Cap→Pin、DFM/DFA、嘉立创经济工艺防加价、板边/热隔离/DFT 与 4 类高频模块速查 |
-| **[`references/cli_workflow.md`](references/cli_workflow.md)** | **按需模块：质检与 CLI 闭环** | P1–P4 原生质检流水线、`lceda-pro` 官方 CLI 调用命令与 5 项实测避坑指南 |
+| **[`references/layout_review.md`](references/layout_review.md)** | **局部检查与交付复核** | 重复通道、端子排、丝印与 3D、焊盘引出、未拆段分支和双面地铜 |
+| **[`references/cli_workflow.md`](references/cli_workflow.md)** | **按需模块：质检与 CLI 闭环** | P1–P4 原生质检流水线、`lceda-pro` 官方 CLI 调用、临时会话回收与展示窗口保留 |
 | **[`skills/lceda-sch-rules/SKILL.md`](skills/lceda-sch-rules/SKILL.md)** | **独立 Skill：原理图画图规范** | 嘉立创EDA专业版 A4 分页分区框、编号标题、栅格节距、电源红粗线与正交走线、0 贴脚符号化端口与分域地、属性精简与 `.esch2` 自动体检脚本（`SCH-*` 独立编号，与 PCB 规则零冲突） |
 | **[`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)** | **完整人工规范原文** | 资深硬件工程师全量布板规范与案例细节 |
-| **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（19 条，12 条 active）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
+| **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（20 条，13 条 active）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
 | **[`tools/`](tools/)** | **原生工具链与 CLI 桥接** | `epru_reader.py` / `route_score.py` / `cli_bridge.py` / `drc_triage.py` / `gerber_gate.py` / `extract_layout.py` / `visual_report.py` / `auto_cleaner.py` |
 
 ### 2. 一键添加本 Skill（任选一种）
@@ -229,6 +230,12 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 ```
 
 ## 运行命令
+
+在 Windows PowerShell 中运行测试时，如遇中文输出解码错误，可先执行 `$env:PYTHONUTF8 = "1"`，让 Python 主进程和子进程统一使用 UTF-8。
+
+运行第 3 步后，查看 `audit.json` 中的 `fanout_review`。例如，支线端点落在一条完整主线的中部时，共端点计数 `t_junction_node_count` 可能为 0，此时应检查 `unsplit_t` 的位置和线段 ID。焊盘侧出、斜出、偏心和过早转角列在 `pad_exits`。这些候选供[逐处看图复核](references/layout_review.md)，不改变原代价分。若 `pads_examined` 为 0，说明没有符合条件的焊盘可供检查。
+
+批量质检请用临时工程副本。`run_drc_and_repour` 会关闭自己创建的临时窗口，包括可见的调试窗口。需要用户继续操作的展示窗口请单独管理，见 [CLI 工作流](references/cli_workflow.md)。
 
 > 说明：`lceda-pro open --path` 支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`（**不含 `.epro2`**）。只读解析可直接读取 `.epro2` / `.epru`，写回与官方 CLI DRC 核验须使用 `.eprj3`。
 

@@ -72,12 +72,20 @@ rules:
     status: active
 
   - id: "RT-32"
-    判据: "禁止焊盘长边垂直 T 字形引出，须沿长轴短边中心引出"
+    判据: "矩形、长圆贴片盘按本地长轴从短边中心出线。侧出、斜出、偏心、提前转角均须复核"
     单位: "mm"
-    阈值: "TODO"
-    证据字段: "pads[].exit_vector, lines[]"
+    runout_mm: 0.20
+    证据字段: "fanout_review.pads_examined, fanout_review.pad_exits[]"
     来源§: "§5.1 RT-32"
-    status: todo
+    status: active
+
+  - id: "RT-21"
+    判据: "同层同网支线端点接入未拆段主线中部，叠加原有三通节点统计复核"
+    单位: "count"
+    阈值: 0
+    证据字段: "metrics.t_junction_node_count, fanout_review.unsplit_t[]"
+    来源§: "§5 RT-21"
+    status: active
 
   - id: "RT-34"
     判据: "禁止悬空死端线头（度为 1 且端点未落于焊盘或过孔的线端数量须为 0）"

@@ -119,7 +119,7 @@ def check_cli_health(cli_path: Path) -> Dict[str, Any]:
 
 
 def list_sessions(cli_path: Path) -> Dict[str, Any]:
-    """调用 ``lceda-pro session list`` 列出当前存活会话。"""
+    """列出会话记录。closed 的可见会话仍可能保有窗口，不能只统计 alive。"""
     return _run_lceda_cmd(Path(cli_path), ["session", "list"])
 
 
@@ -188,23 +188,30 @@ def run_drc_and_repour(
     headless: bool = True,
     wait_ms: int = 4000,
 ) -> Dict[str, Any]:
-    """官方标准闭环：打开 .eprj3 -> 激活 PCB 画布 -> 重建全部覆铜 -> 执行严格 PCB DRC -> 清理会话。"""
+    """只用于临时质检。只销毁本次 open 创建的会话，包括为调试而显示的临时窗口。
+    交付给用户保留的窗口须另行复用或打开，不交给此函数管理。
+    """
     proj = Path(project_path)
     opened = open_project(cli_path, proj, headless=headless)
     if not opened["ok"]:
         return {"ok": False, "stage": "open", "detail": opened}
 
-    session_id = str((opened.get("json") or {}).get("value", {}).get("sessionId", ""))
+    raw_id = ((opened.get("json") or {}).get("value") or {}).get("sessionId")
+    session_id = str(raw_id).strip() if type(raw_id) in (str, int) and raw_id else ""
     if not session_id:
         return {"ok": False, "stage": "open", "detail": "未返回有效的 value.sessionId"}
 
-    fallback_pcb = extract_first_pcb_uuid(proj)
-    js_code = build_repour_and_drc_js(fallback_pcb_uuid=fallback_pcb, wait_ms=wait_ms)
     try:
+        fallback_pcb = extract_first_pcb_uuid(proj)
+        js_code = build_repour_and_drc_js(fallback_pcb_uuid=fallback_pcb, wait_ms=wait_ms)
         result = invoke_js(cli_path, session_id, js_code)
-        return {"ok": result["ok"], "session_id": session_id, "result": result}
     finally:
-        close_session(cli_path, session_id, destroy=headless)
+        # Visible CLI sessions otherwise lose their handle while retaining the editor.
+        cleanup = close_session(cli_path, session_id, destroy=True)
+    report = {"ok": result["ok"], "session_id": session_id, "result": result}
+    if not cleanup.get("ok"):
+        report.update(ok=False, stage="cleanup", cleanup=cleanup)
+    return report
 
 
 def detect_default_cli() -> str:

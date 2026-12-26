@@ -124,6 +124,106 @@ def load_rules_yaml(rules_path: Path) -> Dict[str, Any]:
     return {"rules": rules}
 
 
+def _fanout_review(adj, pads, lines, runout_mm):
+    """Return review candidates only. RT-32 uses pad-local coordinates, not board axes."""
+    # Reuse the endpoint graph. Grid buckets avoid matching every GND pad to every track.
+    buckets = defaultdict(list)
+    for (net, lid), graph in adj.items():
+        if net:
+            for pt in graph:
+                buckets[net, lid, math.floor(pt[0]/2), math.floor(pt[1]/2)].append(pt)
+
+    def points(net, lid, a, b, margin):
+        for ix in range(math.floor((min(a[0], b[0])-margin)/2),
+                        math.floor((max(a[0], b[0])+margin)/2)+1):
+            for iy in range(math.floor((min(a[1], b[1])-margin)/2),
+                            math.floor((max(a[1], b[1])+margin)/2)+1):
+                yield from buckets.get((net, lid, ix, iy), ())
+
+    exits, mid = [], {}
+    examined = 0
+    eps = .002  # endpoint rounding, mm
+    for pad in pads:
+        net, lid = pad.get("net"), pad.get("layer_id")
+        if (not net or pad.get("pad_type") != "SMD"
+                or pad.get("pad_shape") not in ("RECT", "OVAL")):
+            continue
+        w, h = float(pad.get("width_mm", 0)), float(pad.get("height_mm", 0))
+        if min(w, h) <= 0:
+            continue
+        examined += 1
+        center = (pad["x_mm"], pad["y_mm"])
+        theta = math.radians(pad.get("angle_deg", 0))
+        c, s = math.cos(theta), math.sin(theta)
+
+        def local(pt):
+            x, y = pt[0]-center[0], pt[1]-center[1]
+            return (x*c+y*s, y*c-x*s)
+
+        def inside(p):
+            x, y = map(abs, p)
+            if pad["pad_shape"] == "OVAL":
+                r = min(w, h)/2
+                return math.hypot(max(x-w/2+r, 0), max(y-h/2+r, 0)) <= r+eps
+            return x <= w/2+eps and y <= h/2+eps
+
+        for a in points(net, lid, center, center, math.hypot(w,h)/2+eps):
+            start = local(a)
+            if not inside(start):
+                continue
+            graph = adj[net, lid]
+            for b, line in graph[a]:
+                end = local(b)
+                if inside(end):
+                    continue
+                dx, dy = end[0]-start[0], end[1]-start[1]
+                axis = 0 if abs(dx) >= abs(dy) else 1
+                size, across = (w,h) if axis == 0 else (h,w)
+                reason = None
+                if min(abs(dx),abs(dy)) > max(eps, .01746*max(abs(dx),abs(dy))):
+                    reason = "diagonal"
+                elif size < across-eps:
+                    reason = "side"
+                elif abs(start[1-axis]) > eps + .10*across:
+                    reason = "offset"
+                else:
+                    # Count a turn only when the next segment actually changes direction.
+                    run = abs(end[axis])-size/2
+                    required = min(runout_mm, float(line.get("width_mm") or runout_mm))
+                    if run+eps < required:
+                        for nxt, _ in graph[b]:
+                            if nxt != a and abs(local(nxt)[1-axis]-end[1-axis]) > eps:
+                                reason = "early_turn"
+                                break
+                if reason:
+                    exits.append({"rule_id":"RT-32", "candidate_only":True, "reason":reason,
+                                  "designator":pad.get("designator"), "pad_num":pad.get("pad_num"),
+                                  "net":net, "layer_id":lid, "xy_mm":list(a),
+                                  "to_mm":list(b), "line_id":line.get("id")})
+
+    # The historical degree count cannot see a branch terminating inside one long LINE.
+    for line in lines:
+        net, lid = line["net"], line["layer_id"]
+        a, b = _pt_key(line["start_mm"]), _pt_key(line["end_mm"])
+        if not net or a == b:
+            continue
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        for pt in points(net, lid, a, b, eps):
+            if pt in (a,b) or (net,lid,pt) in mid:
+                continue
+            dist, t = _point_to_segment_dist(*pt, *a, *b)
+            if dist > eps or not 0 < t < 1:
+                continue
+            for other, branch in adj[net, lid][pt]:
+                if abs(dx*(other[1]-pt[1])-dy*(other[0]-pt[0])) <= eps*math.hypot(dx,dy):
+                    continue
+                mid[net,lid,pt] = {"rule_id":"RT-21", "candidate_only":True, "net":net,
+                                   "layer_id":lid, "xy_mm":list(pt),
+                                   "line_ids":[line.get("id"), branch.get("id")]}
+                break
+    return {"pads_examined":examined, "pad_exits":exits, "unsplit_t":list(mid.values())}
+
+
 def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, Any]:
     """对板级图模型逐图元运行判据与 §5.1 走线代价函数。"""
     rule_map = rules.get("rules", {})
@@ -474,12 +574,16 @@ def evaluate_board(board: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, An
         "parallel_redundant_x200": len(parallel_redundant_traces) * 200,
     }
     total_cost = round(sum(cost_breakdown.values()), 2)
+    fanout = _fanout_review(adj, pads, lines, float(rule_map.get('RT-32', {}).get('runout_mm', .20)))
 
     return {
         "source_file": board.get("source_file"),
         "score_model": "extended-dfm-v1",
         "coverage": {"pad_geometry_available": bool(pads), "pour_geometry_available": bool(pours), "official_drc_checked": False},
+        "fanout_review": fanout,
         "metrics": {
+            "pad_exit_review_count": len(fanout["pad_exits"]),
+            "unsplit_t_review_count": len(fanout["unsplit_t"]),
             "total_lines": len(lines),
             "total_length_mm": round(total_length_mm, 2),
             "avg_segment_mm": round(total_length_mm / len(lines), 2) if lines else 0.0,
@@ -564,6 +668,7 @@ def main() -> None:
         f"non45={m['non_45_segment_count']} longDiag={m['long_diagonal_gt_3mm_count']} "
         f"passThrough={m['component_passthrough_count']} bends90={m['bends_90_count']} "
         f"foldbacks={m['bends_acute_foldback_count']} t_junc={m['t_junction_node_count']} "
+        f"padExitReview={m['pad_exit_review_count']} unsplitTReview={m['unsplit_t_review_count']} "
         f"cost={audit['cost_score']['total']}"
     )
 
