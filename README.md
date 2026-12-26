@@ -145,13 +145,16 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 <table>
   <tr>
     <th width="50%" align="center">实板上电特写（透明 3D 打印底壳 + 指示灯点亮）</th>
-    <th width="50%" align="center">双轮无刷电机台架联调实拍</th>
+    <th width="50%" align="center">双轮无刷电机台架联调实拍（4:3 动图 · 点击看原视频）</th>
   </tr>
   <tr>
     <td width="50%" align="center"><a href="docs/images/case1_foc_hw_bench.jpg"><img src="docs/images/case1_foc_hw_bench.jpg" alt="FOC_LL v1.0 实板上电特写" width="100%" /></a></td>
-    <td width="50%" align="center"><a href="docs/images/case1_foc_hw_dual_motor.jpg"><img src="docs/images/case1_foc_hw_dual_motor.jpg" alt="FOC_LL v1.0 双轮无刷电机台架联调实拍" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_dual_motor.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/d1e35bef7b13c3be81462090c520cc858809b2f8/case1_foc_hw_dual_motor.webp" alt="FOC_LL v1.0 双轮无刷电机台架联调动图" width="100%" /></a></td>
   </tr>
 </table>
+
+<details>
+<summary>展开查看上位机实时监控与手持拨轮交互动图（点击可看完整 MP4）</summary>
 
 <p align="center">
   <a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4">
@@ -160,9 +163,6 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   <br />
   <sub>双轴电机实拍与 <strong>FOC_LL Studio</strong> 上位机实时监控（点击观看 1080p 同步原声完整 MP4）</sub>
 </p>
-
-<details>
-<summary>展开查看手持拨轮交互实拍动图（2 段 · 点击可看完整 MP4）</summary>
 
 <table>
   <tr>

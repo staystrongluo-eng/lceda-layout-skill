@@ -46,9 +46,12 @@ python tools/gerber_gate.py --board cases/case1_dual_foc_6layer/expected/board.j
 
 > 以下实拍对应原板 `FOC_LL v1.0`（Board1），不代表独立重布线版 [Case 4 · Board2](../case4_foc_board2/) 的打样或实测结果。
 
-| 实板上电特写（透明 3D 打印底壳 + 指示灯点亮） | 双轮无刷电机台架联调实拍 |
+| 实板上电特写（透明 3D 打印底壳 + 指示灯点亮） | 双轮无刷电机台架联调实拍（4:3 动图 · 点击看原视频） |
 |:---:|:---:|
-| [![FOC_LL v1.0 实板上电特写](../../docs/images/case1_foc_hw_bench.jpg)](../../docs/images/case1_foc_hw_bench.jpg) | [![FOC_LL v1.0 双轮无刷电机台架联调实拍](../../docs/images/case1_foc_hw_dual_motor.jpg)](../../docs/images/case1_foc_hw_dual_motor.jpg) |
+| [![FOC_LL v1.0 实板上电特写](../../docs/images/case1_foc_hw_bench.jpg)](../../docs/images/case1_foc_hw_bench.jpg) | [![FOC_LL v1.0 双轮无刷电机台架联调动图](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/d1e35bef7b13c3be81462090c520cc858809b2f8/case1_foc_hw_dual_motor.webp)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_dual_motor.mp4) |
+
+<details>
+<summary>展开查看上位机实时监控与手持拨轮交互动图（点击可看完整 MP4）</summary>
 
 双轴实拍与 **FOC_LL Studio** 上位机实时监控（点击观看 1080p 同步原声完整 MP4）：
 
@@ -58,7 +61,9 @@ python tools/gerber_gate.py --board cases/case1_dual_foc_6layer/expected/board.j
 |:---:|:---:|
 | [![FOC_LL v1.0 手持拨轮交互实拍 1](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_hw_interact1.webp)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4) | [![FOC_LL v1.0 手持拨轮交互实拍 2](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_hw_interact2.webp)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4) |
 
-已接 XT30 电源、USB-C、双路电机相线与编码器线束，板载指示灯正常点亮。
+</details>
+
+已接 XT30 电源、USB-C、双路电机相线与编码器线束，板载指示灯正常点亮。静态备份图仍保留于 `docs/images/case1_foc_hw_dual_motor.jpg`。
 
 ## 6. 实机固件、上位机与闭环实验数据（`FOC_LL v2.0.0`）
 
