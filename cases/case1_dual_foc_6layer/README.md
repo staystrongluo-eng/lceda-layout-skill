@@ -52,11 +52,11 @@ python tools/gerber_gate.py --board cases/case1_dual_foc_6layer/expected/board.j
 
 双轴实拍与 **FOC_LL Studio** 上位机实时监控（点击观看 1080p 同步原声完整 MP4）：
 
-[![FOC_LL v1.0 双轴实拍与上位机实时监控](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/bceac07ba5e58de196389f669cc6bfa72df62a62/case1_foc_dual_host.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4)
+[![FOC_LL v1.0 双轴实拍与上位机实时监控](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_dual_host.webp)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4)
 
 | 手持拨轮交互实拍 1（点击看原视频） | 手持拨轮交互实拍 2（点击看原视频） |
 |:---:|:---:|
-| [![FOC_LL v1.0 手持拨轮交互实拍 1](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/bceac07ba5e58de196389f669cc6bfa72df62a62/case1_foc_hw_interact1.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4) | [![FOC_LL v1.0 手持拨轮交互实拍 2](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/bceac07ba5e58de196389f669cc6bfa72df62a62/case1_foc_hw_interact2.gif)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4) |
+| [![FOC_LL v1.0 手持拨轮交互实拍 1](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_hw_interact1.webp)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4) | [![FOC_LL v1.0 手持拨轮交互实拍 2](https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_hw_interact2.webp)](https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4) |
 
 已接 XT30 电源、USB-C、双路电机相线与编码器线束，板载指示灯正常点亮。
 
