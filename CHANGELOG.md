@@ -4,10 +4,22 @@
 
 ## 未发布
 
+- **修复 `.epcb2` 追加式日志（WAL）解析与非铜层污染（`tools/epru_reader.py`、`tools/route_score.py`）**：
+  - 按 `(type, id)` 与递增 `(ticket, seq)` 折叠 `.epcb2` 与内嵌 `FOOTPRINT` 记录，剔除 `HEADER||null|` 删除墓碑与历史覆盖记录（解决多次改板后器件、过孔、线段翻倍及 `gerber_gate.py` 误报不一致问题）。
+  - 将铜层走线（`layerId ∈ {1, 2, 15..46}`）与丝印/装配/板框图形线（`graphic_lines`）严格分离，板框合并全部存活 `layerId=11` `POLY`/`LINE` 包围盒。
+- **新增 CAM 级 DFM 检查与 `--strict-dfm` 闸门（`tools/gerber_gate.py`、`tools/route_score.py`、`rules/lceda-rules.yaml`）**：
+  - `gerber_gate.py` 新增 RS-274X（含 EasyEDA `RoundRect` 宏与 `G02/G03` 圆弧插值）及 Excellon 孔位坐标解析（自动扣除合并 `PTH_Through.DRL` 中的过孔重叠孔位），核验通孔/弹簧顶针误开钢网（`tht_paste_hits`）、`≥2.0 mm²` IC 散热焊盘 `>80%` 整块开钢网（`ep_solid_paste_warnings`）、非塞孔过孔钻孔落入阻焊窗（`via_drill_in_solder_mask`）及文字丝印压阻焊开窗（`text_on_solder_mask_hits`）。
+  - `route_score.py` 激活 `DFM-02`（丝印字高/线宽与 `L4` 底层丝印 `mirror=true` 双重镜像反字检测）与 `DFM-03`（邻近过孔钻孔侵入贴片焊盘阻焊开窗检测）。
+- **加固官方无头 CLI 严格 DRC 与原理图体检（`tools/cli_bridge.py`、`skills/lceda-sch-rules/scripts/check_sch_rules.py`）**：
+  - `cli_bridge.py` 增加 `dmt_Project.waitForReady`、`waitForDocumentReady`、`activateDocument`、飞线重算 `getRatlines()==0` 与 `pcb_Drc.check(true, true, true)` 闭环，并补充 `C:\Program Files\lceda-pro\lceda-pro.EXE` 默认路径探测。
+  - `check_sch_rules.py` 支持识别原生导线 `NET` 标签上的电源网线色/线宽（`SCH-WR-01`）与命名（`SCH-LB-07`），排除左下角多行设计说明块的模块标题误报。
+- **规范补充（`SKILL.md`、`references/ei_dfm_mech.md`、`references/cli_workflow.md`）**：明确以当前 EDA 工程内器件数据为权威源并交叉核验 `%PDF-` 魔数原厂手册，补充 3D 线缆插头插拔走廊、通孔顶针 0 钢网、EP `2×2` 田字格 `50%~70%` 钢网分窗及 `L4` `mirror=false` 丝印规范。
 - 补充 `FOC_LL v1.0`（Case 1 / Board1）实板上电特写与双轮无刷电机台架联调实拍图（`docs/images/case1_foc_hw_bench.jpg`、`docs/images/case1_foc_hw_dual_motor.jpg`），并明确标注仅对应原板而非 Board2。
 - 修复 Gerber 一致性 CLI 在发现不一致时仍返回成功的问题；保留 JSON 报告，失败返回非零。
 - 修正 macOS/Linux 安装到 Codex 和当前项目的命令示例。
 - 区分历史实测与公开可复现案例，纠正 A6 验收结论。
+- lceda-sch-rules：按引脚间距选型网络对象（10 单位排针/密脚用原生导线网络标签，宽间距跨页才用 NetPort）；`check_sch_rules.py` 不再对原生导线 `NET` 标注报 SCH-NF-02 警告，并补回归测试；补充标题栏 `showValue` 页外重复、`checkComponentOverlaps` 不覆盖符号本体与脚本假绿的验收边界，以及旋转/自动排布/克隆/原生 API 实测约束。
+- 布局主流程：硬门禁与评分观察项/物理受阻项分开报告（`deviations` 记录坐标与阻断实测，不把非零残余写成“全套清零”）；补充写后 `save → doc reload` 读回、先信号后铺 GND 顺序、堆叠件落座高度与 EP 热路量化（热路估算不替代实测，放行前按最高环温/功耗留证）；AP-03/WR-05 选型口径与 SCH-NF-02/07 对齐。
 
 ## [v0.6.0] - 2026-12-16
 
