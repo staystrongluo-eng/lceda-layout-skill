@@ -24,7 +24,7 @@ description: 嘉立创EDA专业版全品类工程级绘板与审板 Skill（渐�
 | 工业总线 / 隔离通信 / 车载强抗扰板（RS485/CAN-FD/PoE/抛负载） | `references/industrial_auto.md` | GDT→退耦→TVS 三级防护顺序、隔离器全层净空、PE 机壳地单点泄放、车载抛负载与 120 Ω 差分 |
 | 布局、布线、铺铜、看截图整改或审板 | [局部检查与交付复核](references/layout_review.md) | 按当前阶段查重复单元、端子映射、焊盘引出、地铜和截图复测 |
 | 常规布局摆件、ESD/天线/退耦/DFM/嘉立创工艺/机械/板边/调试口 | `references/ei_dfm_mech.md` | 开尔文采样、TVS 串联顺序、天线/电感净空、Via→Cap→Pin、DFM/DFA、嘉立创经济工艺防加价、板边/热隔离/DFT、4 类模块速查 |
-| 跑原生解析、评分、DRC、官方 CLI、Gerber，或切版、开关窗口、清理临时工程 | `references/cli_workflow.md` | P1–P4 质检流水线、`lceda-pro` CLI 命令、会话归属与清理边界 |
+| 跑原生解析、评分、DRC、官方 CLI、Gerber，或切版、开关窗口、清理临时工程 | `references/cli_workflow.md` | P1–P4 质检流水线、`lceda-pro` CLI 命令（含 `--open-gui` 可见窗口）、会话归属与清理边界 |
 | 画图、整理或审查嘉立创EDA原理图（图幅、分区框、标题、线色与端口） | `skills/lceda-sch-rules/SKILL.md` | 独立原理图画图规范 Skill（`SCH-*` 命名空间 + `scripts/check_sch_rules.py` 自动体检），与 PCB 规则零冲突 |
 
 4. **偏差与口径分开报告**：官方原生 DRC/冷重开回读/Gerber 门禁等硬门禁与 `route_score.py` 的评分/观察项分开写；因锁定件、禁布区或实测几何间距无法消除的残余项，逐条写入 `deviations`（网络、坐标/对象、阻断几何实测、为何不可改、复测条件），不得把存在非零残余项写成“全套清零”。官方原生结果、冷重开/实时回读、保存文件解析、自写评分分开登记，冲突并列保留；自写脚本不是官方签核。细则见 [references/cli_workflow.md](references/cli_workflow.md)。
@@ -48,7 +48,7 @@ description: 嘉立创EDA专业版全品类工程级绘板与审板 Skill（渐�
 | **Phase 1 布局（禁画线）** | 按「结构件 → DC-DC/LDO（按手册） → 晶振与差分对 → 主控 → 其余外围」摆放；四向旋转消交叉，非地同网面对面靠近；查 `references/ei_dfm_mech.md` 及对应板卡专项模块满足机械/板边/热隔离 | 电源/晶振/差分优先到位？2D 本体、3D 配合、丝印和实际出线空间均已核对？定位孔与板边净空合规？ |
 | **Phase 2 回路与地孔** | 规划器件地孔、换层回流孔（`≤1 mm`）、`AGND`/`PGND`/`GND` 分区与单点接地点、天线全层净空与功率电感禁布区 | 地孔与单点接地已定？Keepout 区域已划定？ |
 | **Phase 3 布线与联动** | 优先布通晶振与差分对；严格执行 §2 全局布线红线及对应板卡专项模块；受阻先微调/旋转非结构件，禁止锁死布局硬绕丑线 | 晶振/差分已通？已按 §2 复核首个通道、最密通道和全部同类引脚？换层过孔已做净距预检？ |
-| **Phase 4 清理、铺铜与验收** | 清零死端线头与冗余重线 → 统一补泪滴 → 按 `references/stackup_power.md` 铺铜（含 DC-DC 必铺铜区） → 按 `references/cli_workflow.md` 跑通原生评分 + 官方严格 DRC（含未连飞线 0）+ `gerber_gate.py --strict-dfm` CAM 闸门 | 非 45°=0、T 型=0、90°=0、悬空死端=0、重铺后双面回流与局部图已复核、DRC/飞线归零、CAM DFM 通过且贴出实测输出？ |
+| **Phase 4 清理、铺铜与验收** | 清零死端线头与冗余重线 → 统一补泪滴 → 按 `references/stackup_power.md` 铺铜（含 DC-DC 必铺铜区） → 按 `references/cli_workflow.md` 跑通原生评分 + 官方严格 DRC（含未连飞线 0）+ `gerber_gate.py --strict-dfm` CAM 闸门 + `openPcb2DPreview`/`PCB.pdf` 位号互撞目视 | 非 45°=0、T 型=0、90°=0、悬空死端=0、重铺后双面回流与局部图已复核、DRC/飞线归零、CAM DFM 与 2D 位号目视通过且贴出实测输出？ |
 
 ## 2. 全局布线与几何铁律（常驻红线，违反即返工）
 

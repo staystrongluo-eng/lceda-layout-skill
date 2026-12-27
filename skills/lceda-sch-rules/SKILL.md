@@ -153,6 +153,7 @@ description: >-
 | SCH-LB-01 | **只显两项、其余全隐** | 每个元器件在原理图上**仅显示 `Designator`（位号）与 `Name`（精简值/型号）两项**（`valueVisible = true`, `keyVisible = false/null`） |
 | SCH-LB-02 | **隐藏采购与封装元数据** | `Device`、`Footprint`、`Manufacturer Part`、`Supplier Part`（立创编号）、`LCSC Part Name`、`Symbol`、`Value` 等全部保留于属性表内供 BOM/PCB 同步，**图纸画布 100% 隐藏** |
 | SCH-LB-10 | **标题栏字段可见性** | 标题栏值保存在 `titleBlockData`，模板自带字段由图框显示；在 EasyEDA Pro 4.1.128 中，对模板字段再设 `showValue: true` 会额外生成页外自由属性图元（`@Project Name`/`Part Number`/`Version` 等跑到页外）。额外可见属性保持 false，并回读确认页外可见属性为 0 |
+| SCH-LB-11 | **同料号隐藏 `Value` 一致性与旧备注清理** | 全工程相同 `Supplier Part`（立创 `Cxxxx`）或相同 `Manufacturer Part` 的元器件，隐藏属性 `Value` 必须完全一致（功能区分写在 `Designator`、网络名或模块标题中，不塞进 `Value`），确保导出 BOM 自动合并为同一行；换料升级后同步清空残留的旧料号 `Design Notes` / 历史备注 |
 
 ### 6.2 位号与型号文字位姿标准
 
@@ -195,6 +196,7 @@ description: >-
 | SCH-AP-07 | **不同地网混用同一地符号**（如 `PGND` 网络误挂 `Ground-GND` 符号） | `SCH-NF-04` | 严格一对一绑定：`GND`→`Ground-GND`、`PGND`→`Ground-PGND`、`AGND`→`Ground-AGND` |
 | SCH-AP-08 | **10 单位间距排针横排硬挂 NetPort**（40×11 本体压相邻引脚/标签，造成文字与导线大面积重叠） | `SCH-NF-02`、`SCH-NF-07` | 排针与密脚引脚改用紧凑导线网络标签；Power/Ground 用标准符号，宽间距跨区才用 NetPort |
 | SCH-AP-09 | **标题栏字段设 `showValue:true` 导致页外重复显示**（`@Project Name`/`Part Number`/`Version` 等在页外生成自由属性） | `SCH-LB-10` | 模板字段的显示由图框负责，值保留在 `titleBlockData`，额外可见属性设 false；用含图框整页窗口截图与页外可见属性 0 复核 |
+| SCH-AP-10 | **同料号接插件/阻容写入不同隐藏 `Value` 导致 BOM 拆行**（如两颗 `PZ254V-11-06P` 的 `Value` 分别写成 `UART_6P` 与 `SPI_6P`） | `SCH-LB-11` | 相同 MPN/立创料号统一使用相同 `Value`，确保 BOM 行数等于唯一料号数 |
 
 ---
 
@@ -220,7 +222,7 @@ description: >-
 python scripts/check_sch_rules.py <工程目录或单张.esch2路径>
 ```
 
-脚本自动输出逐页检查报告并引用 `SCH-*` 规则编号（`SCH-SH-01/03`、`SCH-BX-01/02/05/06/07`、`SCH-PL-01/04/05`、`SCH-WR-01/02/03`、`SCH-NF-01/04/07`、`SCH-LB-01/02/07`；SCH-NF-02 的间距选型由人工/几何审计核对），对适用的检查项逐一处理。脚本内置 A4 图框和标题栏坐标，其他图幅保留原始结果并注明不适用项，另按实际边界复核。不可把缺少图框或侵入真实标题栏作为例外。**全部 ERROR 项清零是必要条件，不是零重叠证明**：该脚本只覆盖上列可机检项；4.1.128 实测 `checkComponentOverlaps()` 只查真实器件，不覆盖 NetPort/NetFlag 符号本体与导线穿越；`check_sch_rules.py` 曾在 47 个 NetPort 已造成大面积可视重叠时仍报 0 ERROR / 0 WARN。画图规范验收还必须同时满足：
+脚本自动输出逐页检查报告并引用 `SCH-*` 规则编号（`SCH-SH-01/03`、`SCH-BX-01/02/05/06/07`、`SCH-PL-01/04/05`、`SCH-WR-01/02/03`、`SCH-NF-01/04/07`、`SCH-LB-01/02/07/11`；SCH-NF-02 的间距选型由人工/几何审计核对），对适用的检查项逐一处理。脚本内置 A4 图框和标题栏坐标，其他图幅保留原始结果并注明不适用项，另按实际边界复核。不可把缺少图框或侵入真实标题栏作为例外。**全部 ERROR 项清零是必要条件，不是零重叠证明**：该脚本只覆盖上列可机检项；4.1.128 实测 `checkComponentOverlaps()` 只查真实器件，不覆盖 NetPort/NetFlag 符号本体与导线穿越；`check_sch_rules.py` 曾在 47 个 NetPort 已造成大面积可视重叠时仍报 0 ERROR / 0 WARN。画图规范验收还必须同时满足：
 
 1. 全图元几何审计：器件、符号本体、导线、可见文字两两碰撞为 0；先在一份已知有重叠的脏基线上验证审计能检出非零，再审计目标页；解析脚本须断言实际可见属性样本量 >0，防止解析错误静默给出 VisAttrs=0 的假绿。
 2. 含图框/标题栏的整页窗口截图逐区目视：`renderRegion` 导出不含图框/标题栏，不能作为唯一目视证据；标题栏字段、页外可见属性与说明文字包围盒另做回读检查。
@@ -228,10 +230,11 @@ python scripts/check_sch_rules.py <工程目录或单张.esch2路径>
 
 `check_sch_rules.py` 已自动检查原生导线 `NET` 标签所标电源网的红粗线样式（`SCH-WR-01`）与大写命名（`SCH-LB-07`），并将左下角多行设计说明块（`X < 460, Y < 230`）与模块标题区分；但电源/地仍应按 `SCH-NF-02` 优先使用 `Power`/`Ground` 符号，并由几何审计核对相邻导线网络标签与符号本体零碰撞。
 
-### 8.3 排布、旋转与克隆实测约束（4.1.128）
+### 8.3 排布、旋转与克隆实测约束（4.1.128+）
 
 - **旋转方向**：原理图 `rotation` 在 Y-up 坐标下为顺时针；极性/非对称件（二极管、MOSFET、电感、电源 IC）放置后必须回读实时引脚坐标做方向硬断言，不靠心算角度。
 - **自动排布**：`zone-arrange --apply` 可能破坏电气对账（实测曾一次产生 2 处 wire-bridge、3 处网表差异、36 脚失连并回滚）。运行前备份；运行后先做逐脚网表比对与桥接检查，再谈版式；布局变更后同步更新书面豁免/说明。
 - **跨页克隆**：`copySchematicPage` 会自动顺延位号（如 U2→U1、J_I2C1–4→J_I2C5–8）。克隆前记录完整 (x,y) 与位号表，克隆后只保留本页器件并按表恢复位号、坐标、本地库符号/封装/BOM 与显式 NC；`waitForReady()` 后再改名并回读，返回 false 不等于成功。
-- **原生 API 陷阱**：半离线模式下 `createNetFlag("Ground", ...)` 可能联机查库超时，改用 Source API `eda.sch_SourcePrimitiveComponent.addNetFlag` 后 save + `waitForAllDocsConsistent()` + `waitForPersistReady()`；`getPrimitivesBBox([id])` 返回单个对象而非数组，`wire.getState_Line()` 返回平铺 4 元段数组，属性可见性用 `getState_KeyVisible()`/`getState_ValueVisible()` 并过滤符号内部 Pin Name/Pin Number；`renderRegion` 的 region 参数为 `{minX,minY,maxX,maxY}`。
+- **原生 API 陷阱**：无头脚本须先轮询 `getCurrentProjectInfo()` 直至 `p && p.uuid && p.data?.length > 0` 再调 `waitForReady(p.uuid)`；`sch_PrimitiveText.modify` 修改既有 `TEXT` 图元在 4.1.x 中可能静默丢失 `color`（`#1F4E79`）与 `fontWeight`（`true`）导致 `SCH-BX-06` 失配，改标题样式优先新建完整带样式 `TEXT` 并在冷重开后回读 `.esch2` 确认；半离线模式下 `createNetFlag("Ground", ...)` 可能联机查库超时，改用 Source API `eda.sch_SourcePrimitiveComponent.addNetFlag` 后 save + `waitForAllDocsConsistent()` + `waitForPersistReady()`；`getPrimitivesBBox([id])` 返回单个对象而非数组，`wire.getState_Line()` 返回平铺 4 元段数组，属性可见性用 `getState_KeyVisible()`/`getState_ValueVisible()` 并过滤符号内部 Pin Name/Pin Number；`renderRegion` 的 region 参数为 `{minX,minY,maxX,maxY}`；多页工程调用 `eda.sch_ManufactureData.getPngFile("sheets.png")` 返回的是打包所有图页的 ZIP 字节流（需按 ZIP 头 `PK\x03\x04` 解包提取单页 PNG）。
+- **符号↔封装引脚数同步（防 `PIN2PAD` ERC）**：按原厂手册删减 PCB 封装禁焊中心衬底焊盘（如 `SHT4x` §6.2 悬空 Die Pad）时，必须同步从 `.esch2` 内嵌 `SYMBOL` 中删除对应 `EP` 引脚图元及器件实例上的残留 `NO_CONNECT` 属性，保持 `SYMBOL` 引脚数与 `FOOTPRINT` 焊盘数严格一致。
 - **系统库器件**：从系统库放置时只设 `designator` 与位置/姿态，不覆写 `name`（覆写会触发 `ATTRMATCHCODE` 告警并破坏库属性匹配）。

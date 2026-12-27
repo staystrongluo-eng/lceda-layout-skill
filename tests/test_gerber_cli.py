@@ -93,3 +93,46 @@ class TestGerberCLI(unittest.TestCase):
             self.assertEqual(dfm["tht_paste_hit_count"], 1)
             self.assertEqual(dfm["ep_solid_paste_warning_count"], 1)
             self.assertEqual(dfm["via_drill_in_solder_mask_count"], 1)
+
+    def test_strict_dfm_catches_hotrod_unsegmented_bar_and_passes_segmented_bar(self):
+        pads = [
+            {"designator": "U2", "pad_num": str(i), "pad_type": "SMD", "layer_id": 1, "x_mm": 8.0 + i * 0.5, "y_mm": 10.0, "width_mm": 0.25, "height_mm": 0.60, "hole_mm": 0.0, "angle_deg": 0.0}
+            for i in range(1, 8)
+        ] + [
+            {"designator": "U2", "pad_num": "8", "pad_type": "SMD", "layer_id": 1, "x_mm": 12.0, "y_mm": 10.0, "width_mm": 0.25, "height_mm": 3.40, "hole_mm": 0.0, "angle_deg": 0.0}
+        ]
+        board_obj = {
+            "board_outline_mm": {"width_mm": 20.0, "height_mm": 20.0},
+            "summary": {"via_count": 0, "component_count": 1},
+            "components": [{"designator": "U2"}],
+            "pads": pads,
+            "vias": [],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            board, bad_zip, good_zip, rep_bad, rep_good = (
+                root / "board.json", root / "bad.zip", root / "good.zip", root / "rep_bad.json", root / "rep_good.json"
+            )
+            board.write_text(json.dumps(board_obj), encoding="utf-8")
+            with zipfile.ZipFile(bad_zip, "w") as zf:
+                zf.writestr("Gerber_BoardOutlineLayer.GKO", "%FSLAX45Y45*%\n%MOMM*%\nX0Y0D02*\nX2000000Y2000000D01*\n")
+                zf.writestr("Gerber_TopLayer.GTL", "G04 test*\n")
+                zf.writestr("Gerber_TopPasteMaskLayer.GTP", "%FSLAX45Y45*%\n%MOMM*%\n%ADD10R,0.25X3.40*%\nD10*\nX1200000Y1000000D03*\nM02*\n")
+            p_bad = subprocess.run([sys.executable, str(CLI), "--board", str(board), "--gerber", str(bad_zip), "--output", str(rep_bad), "--strict-dfm"], capture_output=True, encoding="utf-8", timeout=15)
+            r_bad = json.loads(rep_bad.read_text(encoding="utf-8"))
+            self.assertEqual(p_bad.returncode, 1)
+            self.assertEqual(r_bad["checks"]["cam_dfm"]["ep_solid_paste_warning_count"], 1)
+            self.assertEqual(r_bad["checks"]["cam_dfm"]["ep_solid_paste_warnings"][0]["kind"], "hotrod_bar_unsegmented_paste")
+
+            with zipfile.ZipFile(good_zip, "w") as zf:
+                zf.writestr("Gerber_BoardOutlineLayer.GKO", "%FSLAX45Y45*%\n%MOMM*%\nX0Y0D02*\nX2000000Y2000000D01*\n")
+                zf.writestr("Gerber_TopLayer.GTL", "G04 test*\n")
+                zf.writestr(
+                    "Gerber_TopPasteMaskLayer.GTP",
+                    "%FSLAX45Y45*%\n%MOMM*%\n%ADD10R,0.25X1.00*%\nD10*\nX1200000Y880000D03*\nX1200000Y1000000D03*\nX1200000Y1120000D03*\nM02*\n",
+                )
+            p_good = subprocess.run([sys.executable, str(CLI), "--board", str(board), "--gerber", str(good_zip), "--output", str(rep_good), "--strict-dfm"], capture_output=True, encoding="utf-8", timeout=15)
+            r_good = json.loads(rep_good.read_text(encoding="utf-8"))
+            self.assertEqual(p_good.returncode, 0, p_good.stderr)
+            self.assertTrue(r_good["passed"])
+            self.assertEqual(r_good["checks"]["cam_dfm"]["ep_solid_paste_warning_count"], 0)

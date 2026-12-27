@@ -104,6 +104,77 @@ def is_power_net(name):
     return any(tok in u for tok in POWER_NET_HINTS)
 
 
+_PLACEHOLDER_MPNS = {"", "-", "--", "NA", "N/A", "NC", "DNP", "TBD", "NONE", "NULL"}
+
+
+def _extract_sheet_bom_entries(path):
+    """Return list of (sheet_name, designator, part_key, value_str) for real components (docType == 2)."""
+    sname = os.path.splitext(os.path.basename(path))[0]
+    docs = parse_v3_docs(path)
+    symbols = {}
+    sch = None
+    for head, recs in docs:
+        dt = head.get("docType")
+        if dt == "SYMBOL":
+            meta = recs.get(("META", "META"), {})
+            symbols[head["uuid"]] = {"docType": meta.get("docType")}
+        elif dt == "SCH_PAGE":
+            sch = recs
+    if sch is None:
+        return []
+
+    comps = {}
+    comp_attrs = collections.defaultdict(list)
+    for (t, rid), d in sch.items():
+        if t == "COMPONENT":
+            comps[rid] = d
+    for (t, rid), d in sch.items():
+        if t == "ATTR":
+            pid = d.get("parentId", "")
+            if pid in comps:
+                comp_attrs[pid].append(d)
+
+    entries = []
+    for cid in comps:
+        amap = {a["key"]: a for a in comp_attrs[cid] if a.get("key")}
+        sym = symbols.get(amap.get("Symbol", {}).get("value", ""), {})
+        if sym.get("docType") != 2:
+            continue
+        des = str(amap.get("Designator", {}).get("value") or "").strip()
+        sup = str(amap.get("Supplier Part", {}).get("value") or "").strip().upper()
+        mpn = str(amap.get("Manufacturer Part", {}).get("value") or "").strip()
+        part_key = ""
+        if re.match(r"^C\d{3,}$", sup):
+            part_key = f"LCSC:{sup}"
+        elif mpn and mpn.upper() not in _PLACEHOLDER_MPNS:
+            part_key = f"MPN:{mpn.upper()}"
+        if not part_key or "Value" not in amap:
+            continue
+        val = str(amap.get("Value", {}).get("value") or "").strip()
+        entries.append((sname, des or cid, part_key, val))
+    return entries
+
+
+def find_bom_value_mismatches(entries):
+    """Detect identical Supplier Part / MPN components carrying inconsistent Value strings (SCH-LB-11)."""
+    grouped = collections.defaultdict(list)
+    for sname, des, part_key, val in entries:
+        grouped[part_key].append((sname, des, val))
+    mismatches = []
+    for part_key, items in sorted(grouped.items()):
+        distinct_vals = sorted({v for _, _, v in items})
+        if len(distinct_vals) > 1:
+            detail = ", ".join(f"{s}:{d}='{v}'" for s, d, v in items[:4])
+            if len(items) > 4:
+                detail += ", ..."
+            mismatches.append((
+                "WARN",
+                "SCH-LB-11",
+                f"Same part ({part_key}) has inconsistent hidden Value {distinct_vals} ({detail}), splitting BOM rows",
+            ))
+    return mismatches
+
+
 def check_sheet(path):
     sname = os.path.splitext(os.path.basename(path))[0]
     issues = []  # list of (severity, rule_id, message)
@@ -355,6 +426,9 @@ def check_sheet(path):
     if part_count > 55:
         issues.append(("WARN", "SCH-SH-05", f"High sheet density: {part_count} parts (recommended <= 50 per A4 sheet)"))
 
+    # 6. Same-sheet BOM Value consistency for identical MPN / LCSC Supplier Part (SCH-LB-11)
+    issues.extend(find_bom_value_mismatches(_extract_sheet_bom_entries(path)))
+
     return sname, issues
 
 
@@ -376,8 +450,14 @@ def main():
 
     total_err = 0
     total_warn = 0
+    all_bom_entries = []
+    reported_single_sheet_bom_msgs = set()
     for fpath in files:
         sname, issues = check_sheet(fpath)
+        all_bom_entries.extend(_extract_sheet_bom_entries(fpath))
+        for _, rid, msg in issues:
+            if rid == "SCH-LB-11":
+                reported_single_sheet_bom_msgs.add(msg.split(" has inconsistent ")[0])
         errs = [x for x in issues if x[0] == "ERROR"]
         warns = [x for x in issues if x[0] == "WARN"]
         total_err += len(errs)
@@ -386,6 +466,17 @@ def main():
         print(f"[{status}] {sname}: {len(errs)} ERROR(s), {len(warns)} WARN(s)")
         for sev, rid, msg in issues:
             print(f"  {sev:5s} [{rid}] {msg}")
+
+    if len(files) > 1:
+        cross_issues = [
+            x for x in find_bom_value_mismatches(all_bom_entries)
+            if x[2].split(" has inconsistent ")[0] not in reported_single_sheet_bom_msgs
+        ]
+        if cross_issues:
+            total_warn += len(cross_issues)
+            print(f"[PASS] CROSS_SHEET_BOM: 0 ERROR(s), {len(cross_issues)} WARN(s)")
+            for sev, rid, msg in cross_issues:
+                print(f"  {sev:5s} [{rid}] {msg}")
 
     print("-" * 60)
     print(f"SUMMARY: {len(files)} sheet(s) checked | {total_err} ERROR(s), {total_warn} WARN(s)")

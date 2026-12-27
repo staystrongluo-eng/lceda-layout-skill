@@ -215,6 +215,26 @@ class TestSchRulesChecker(unittest.TestCase):
         self.assertIn("SCH-WR-01", rids)
         self.assertNotIn("SCH-BX-06", rids)
 
+    def test_detects_same_mpn_inconsistent_value_bom_split(self):
+        content = _build_minimal_esch2()
+        # Add two headers sharing Supplier Part C492405 but carrying different hidden Value strings
+        for cid, des, x, val in [
+            ("c_j2", "J2", 280, "UART_CAN_6P"),
+            ("c_j3", "J3", 360, "DEBUG_SPI_6P"),
+        ]:
+            content += _rec({"type": "COMPONENT", "ticket": 1, "id": cid}, {"x": x, "y": 560, "rotation": 0, "isMirror": False}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_s"}, {"parentId": cid, "key": "Symbol", "value": "sym_u1"}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_d"}, {"parentId": cid, "key": "Designator", "value": des, "valueVisible": True}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_n"}, {"parentId": cid, "key": "Name", "value": "1x6P", "valueVisible": True}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_sp"}, {"parentId": cid, "key": "Supplier Part", "value": "C492405", "valueVisible": False}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_v"}, {"parentId": cid, "key": "Value", "value": val, "valueVisible": False}) + "\n"
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "1_PWR.esch2"
+            p.write_text(content, encoding="utf-8")
+            _, issues = check_sch_rules.check_sheet(str(p))
+        rids = {rid for _, rid, _ in issues}
+        self.assertIn("SCH-LB-11", rids)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -417,7 +417,7 @@ def _inspect_cam_dfm(
                     "ref": ref,
                 })
 
-    # 2. 大面积 IC 裸露散热焊盘（EP/0 或多引脚 U* 芯片 >=2.0 mm² 且长宽 >=1.4 mm）>80% 整块钢网开口告警
+    # 2. 大面积 IC 裸露散热焊盘（>=2.0 mm² 且长宽 >=1.4 mm，>80% 整块钢网）及 HotRod 细长功率条焊盘（长>=2.5mm 且长宽比>=5.5，未分段>90%整条钢网）告警
     comp_pad_counts: Dict[str, int] = {}
     for pd in board.get("pads", []):
         des_key = str(pd.get("component_id") or pd.get("designator") or "")
@@ -431,15 +431,16 @@ def _inspect_cam_dfm(
         des = str(pd.get("designator", "") or "")
         pnum = str(pd.get("pad_num", "") or "").upper()
         des_key = str(pd.get("component_id") or des)
-        is_ic_ep = pnum in {"EP", "0", "TAB", "THERMAL"} or (
-            bool(re.match(r"^U\d+", des, re.IGNORECASE)) and comp_pad_counts.get(des_key, 0) >= 3
-        )
-        if not is_ic_ep:
-            continue
+        pad_cnt = comp_pad_counts.get(des_key, 0)
+        is_u_ic = bool(re.match(r"^U\d+", des, re.IGNORECASE))
         pw = float(pd.get("width_mm", 0.0))
         ph = float(pd.get("height_mm", 0.0))
         p_area = pw * ph
-        if pw < 1.4 or ph < 1.4 or p_area < 2.0:
+        long_side = max(pw, ph)
+        short_side = min(pw, ph)
+        is_large_ep = (pnum in {"EP", "0", "TAB", "THERMAL"} or (is_u_ic and pad_cnt >= 3)) and pw >= 1.4 and ph >= 1.4 and p_area >= 2.0
+        is_hotrod_bar = is_u_ic and pad_cnt >= 8 and long_side >= 2.5 and 0.15 <= short_side <= 0.65 and (long_side / short_side) >= 5.5
+        if not (is_large_ep or is_hotrod_bar):
             continue
         lid = int(pd.get("layer_id", 1))
         side_key = "gbp" if lid == 2 else "gtp"
@@ -457,21 +458,42 @@ def _inspect_cam_dfm(
         ys = [c[1] for c in corners]
         pbb = (min(xs), min(ys), max(xs), max(ys))
         layer_obj = parsed[side_key]
+        max_piece_span = 0.0
         if HAS_SHAPELY:
             if layer_obj["geom"] is None:
                 paste_area = 0.0
             else:
-                paste_area = Polygon(corners).intersection(layer_obj["geom"]).area
+                clipped_p = Polygon(corners).intersection(layer_obj["geom"])
+                paste_area = clipped_p.area
+                if is_hotrod_bar and not clipped_p.is_empty:
+                    pieces = list(getattr(clipped_p, "geoms", [clipped_p]))
+                    for pc in pieces:
+                        bx0, by0, bx1, by1 = pc.bounds
+                        max_piece_span = max(max_piece_span, math.hypot(bx1 - bx0, by1 - by0))
         else:
-            paste_area = min(p_area, sum(_bbox_area_overlap(pbb, bb) for bb in layer_obj["bboxes"]))
+            ov_bbs = [bb for bb in layer_obj["bboxes"] if _bbox_overlap(pbb, bb)]
+            paste_area = min(p_area, sum(_bbox_area_overlap(pbb, bb) for bb in ov_bbs))
+            if is_hotrod_bar and ov_bbs:
+                max_piece_span = max(max(bb[2] - bb[0], bb[3] - bb[1]) for bb in ov_bbs)
         ratio = paste_area / p_area if p_area > 0 else 0.0
-        if ratio > 0.80:
+        if is_large_ep and ratio > 0.80:
             ep_solid_paste_warnings.append({
+                "kind": "ep_solid_paste",
                 "designator": pd.get("designator", ""),
                 "pad_num": pd.get("pad_num", ""),
                 "layer": "BottomPaste" if lid == 2 else "TopPaste",
                 "pad_area_mm2": round(p_area, 3),
                 "paste_ratio": round(ratio, 3),
+            })
+        elif is_hotrod_bar and ratio > 0.90 and max_piece_span > long_side * 0.85:
+            ep_solid_paste_warnings.append({
+                "kind": "hotrod_bar_unsegmented_paste",
+                "designator": pd.get("designator", ""),
+                "pad_num": pd.get("pad_num", ""),
+                "layer": "BottomPaste" if lid == 2 else "TopPaste",
+                "pad_area_mm2": round(p_area, 3),
+                "paste_ratio": round(ratio, 3),
+                "max_piece_span_mm": round(max_piece_span, 3),
             })
 
     # 3. 非塞孔过孔钻孔落入阻焊开窗（Via-in-GTS/GBS）

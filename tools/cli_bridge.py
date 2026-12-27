@@ -2,7 +2,8 @@
 
 官方依据（https://prodocs.lceda.cn/cn/api/guide/cli.html & cli-for-ai.md）：
 - 会话生命周期：``open --path <file> --headless true`` 返回 ``value.sessionId``；
-  操作完毕后使用 ``session close --session <id> --destroy`` 清理（不关闭用户可见窗口）。
+  打开桌面可见 GUI 窗口必须显式传 ``--no-headless``（省略该参数或传 ``--headless false`` 仍为无头模式）；
+  无头及临时质检任务完毕后使用 ``session close --session <id> --destroy`` 清理（交付用户保留的可见窗口走 ``--open-gui`` 不销毁）。
 - 激活 PCB 画布：无头打开工程后需先等待 ``eda.dmt_Project.getCurrentProjectInfo()`` 就绪，
   再调用 ``eda.dmt_EditorControl.openDocument(pcbUuid)`` 激活画布，避免触发
   「指定的主题消息在对应的画布内没有相关订阅」。
@@ -54,7 +55,7 @@ def build_repour_and_drc_js(fallback_pcb_uuid: Optional[str] = None, wait_ms: in
 let p = null;
 for (let i = 0; i < 40; i++) {{
   p = await eda.dmt_Project.getCurrentProjectInfo();
-  if (p && p.data && p.data.length > 0) break;
+  if (p && p.uuid && p.data && p.data.length > 0) break;
   await new Promise(r => setTimeout(r, 500));
 }}
 if (p && p.uuid && eda.dmt_Project && eda.dmt_Project.waitForReady) {{
@@ -108,6 +109,63 @@ return {{ projectUuid: p ? p.uuid : null, pcbUuid, tabId, repourOk, repourErr, r
 
 
 JS_REPOUR_AND_DRC = build_repour_and_drc_js()
+
+
+def build_open_gui_tabs_js(fallback_pcb_uuid: Optional[str] = None, include_previews: bool = True) -> str:
+    """生成桌面可见窗口展开全部原理图页、PCB（自动缩放至板框）及 2D/3D 预览标签页的 JS。"""
+    fallback_literal = json.dumps(fallback_pcb_uuid) if fallback_pcb_uuid else "null"
+    preview_literal = "true" if include_previews else "false"
+    return f"""
+let p = null;
+for (let i = 0; i < 40; i++) {{
+  p = await eda.dmt_Project.getCurrentProjectInfo();
+  if (p && p.uuid && p.data && p.data.length > 0) break;
+  await new Promise(r => setTimeout(r, 500));
+}}
+if (p && p.uuid && eda.dmt_Project && eda.dmt_Project.waitForReady) {{
+  await eda.dmt_Project.waitForReady(p.uuid, 30000);
+  p = await eda.dmt_Project.getCurrentProjectInfo();
+}}
+const boardItem = p && Array.isArray(p.data) ? (p.data.find(x => x && (x.pcb || x.schematic)) || p.data[0]) : null;
+const openedTabs = [];
+const pages = (boardItem && boardItem.schematic && Array.isArray(boardItem.schematic.page))
+  ? boardItem.schematic.page
+  : [];
+for (const s of pages) {{
+  const suid = typeof s === "string" ? s : (s && s.uuid);
+  if (!suid) continue;
+  const tid = await eda.dmt_EditorControl.openDocument(suid);
+  openedTabs.push({{ type: "sch", uuid: suid, title: (s && s.title) || suid, tabId: tid }});
+}}
+const pcbRef = boardItem ? boardItem.pcb : null;
+const pcbUuid = (pcbRef && typeof pcbRef === "object") ? pcbRef.uuid : (pcbRef || {fallback_literal});
+let pcbTabId = null;
+if (pcbUuid) {{
+  pcbTabId = await eda.dmt_EditorControl.openDocument(pcbUuid);
+  openedTabs.push({{ type: "pcb", uuid: pcbUuid, tabId: pcbTabId }});
+  if ({preview_literal}) {{
+    if (eda.dmt_EditorControl.openPcb2DPreview) {{
+      try {{
+        const t2d = await eda.dmt_EditorControl.openPcb2DPreview(pcbUuid);
+        openedTabs.push({{ type: "pcb2d", uuid: pcbUuid, tabId: t2d }});
+      }} catch (_) {{}}
+    }}
+    if (eda.dmt_EditorControl.openPcb3DPreview) {{
+      try {{
+        const t3d = await eda.dmt_EditorControl.openPcb3DPreview(pcbUuid);
+        openedTabs.push({{ type: "pcb3d", uuid: pcbUuid, tabId: t3d }});
+      }} catch (_) {{}}
+    }}
+  }}
+  if (eda.dmt_EditorControl.activateDocument && pcbTabId) {{
+    await eda.dmt_EditorControl.activateDocument(pcbTabId);
+  }}
+  if (eda.pcb_Event && eda.pcb_Event.zoomToBoardOutline) {{
+    try {{ await eda.pcb_Event.zoomToBoardOutline(); }} catch (_) {{}}
+  }}
+}}
+return {{ projectUuid: p ? p.uuid : null, pcbUuid, openedTabs }};
+""".strip()
 
 
 def _run_lceda_cmd(cli_path: Path, cli_args: List[str], timeout_sec: int = 120) -> Dict[str, Any]:
@@ -171,6 +229,8 @@ def open_project(cli_path: Path, project_path: Path, headless: bool = True) -> D
     args = ["open", "--path", p.as_posix()]
     if headless:
         args.extend(["--headless", "true"])
+    else:
+        args.append("--no-headless")
     return _run_lceda_cmd(Path(cli_path), args)
 
 
@@ -243,6 +303,37 @@ def run_drc_and_repour(
     return report
 
 
+def open_gui_workspace(
+    cli_path: Path,
+    project_path: Path,
+    include_previews: bool = True,
+) -> Dict[str, Any]:
+    """在桌面可见 GUI 窗口（``--no-headless``）中打开工程并展开原理图/PCB/2D/3D 标签页，保留窗口不关闭。"""
+    proj = Path(project_path)
+    opened = open_project(cli_path, proj, headless=False)
+    if not opened["ok"]:
+        return {"ok": False, "stage": "open", "detail": opened}
+
+    val = (opened.get("json") or {}).get("value") or {}
+    session_id = str(val.get("sessionId", ""))
+    is_headless = val.get("headless")
+    if not session_id:
+        return {"ok": False, "stage": "open", "detail": "未返回有效的 value.sessionId"}
+    if is_headless is True:
+        close_session(cli_path, session_id, destroy=True)
+        return {"ok": False, "stage": "open", "detail": "CLI 仍以 headless=true 打开，已销毁该隐藏会话"}
+
+    fallback_pcb = extract_first_pcb_uuid(proj)
+    js_code = build_open_gui_tabs_js(fallback_pcb_uuid=fallback_pcb, include_previews=include_previews)
+    tabs_res = invoke_js(cli_path, session_id, js_code)
+    return {
+        "ok": bool(tabs_res.get("ok")),
+        "session_id": session_id,
+        "headless": is_headless,
+        "result": tabs_res,
+    }
+
+
 def detect_default_cli() -> str:
     """自动优先从系统 PATH 中查找 lceda-pro，再回退常见安装路径。"""
     found = shutil.which("lceda-pro")
@@ -269,6 +360,7 @@ def main() -> None:
     parser.add_argument("--cli", default=default_cli, help="lceda-pro 可执行文件路径")
     parser.add_argument("--doctor", action="store_true", help="检查本机 lceda-pro CLI 连通性与版本")
     parser.add_argument("--drc", default=None, help="对指定 .eprj3 工程执行无头覆铜重建与严格 DRC")
+    parser.add_argument("--open-gui", default=None, help="在桌面可见 GUI 窗口（--no-headless）打开指定 .eprj3 工程并展开标签页")
     parser.add_argument("--doc-search", default=None, help="离线搜索官方 API 文档关键词")
     parser.add_argument("--wait-ms", type=int, default=4000, help="打开 PCB 画布后的等待就绪毫秒数（默认 4000）")
     parser.add_argument("--output", default=None, help="将 JSON 结果保存到指定文件")
@@ -279,10 +371,12 @@ def main() -> None:
         res = check_cli_health(cli_path)
     elif args.doc_search:
         res = search_doc_api(cli_path, args.doc_search)
+    elif args.open_gui:
+        res = open_gui_workspace(cli_path, Path(args.open_gui))
     elif args.drc:
         res = run_drc_and_repour(cli_path, Path(args.drc), headless=True, wait_ms=args.wait_ms)
     else:
-        parser.error("请至少指定 --doctor、--drc <工程.eprj3> 或 --doc-search <关键词> 之一。")
+        parser.error("请至少指定 --doctor、--drc <工程.eprj3>、--open-gui <工程.eprj3> 或 --doc-search <关键词> 之一。")
         return
 
     # Bridge transport success is not equivalent to successful strict DRC.

@@ -4,6 +4,11 @@
 
 ## 未发布
 
+- **新增 HotRod QFN 细长功率条未分段钢网 CAM 拦截、可见 GUI 打开与同料号 BOM 拆行体检**：
+  - `tools/gerber_gate.py`（`--strict-dfm`）：新增对 TI HotRod QFN 细长功率条焊盘（`U*`、`≥8` 脚、长边 `≥2.5 mm`、窄边 `0.15~0.65 mm`、长宽比 `≥5.5`）的分段开窗校验，当开窗率 `>90%` 且单块连续跨度 `>85%` 长边时报 `hotrod_bar_unsegmented_paste` 并阻断，兼容 Shapely 多边形与纯标准库包围盒双引擎。
+  - `tools/cli_bridge.py`：新增 `--open-gui <工程.eprj3>`（显式传 `--no-headless` 打开桌面可见窗口并自动展开原理图、PCB 与 2D/3D 预览标签页，保留窗口不销毁），并在 `build_repour_and_drc_js` 轮询中加入 `p.uuid` 就绪屏障。
+  - `skills/lceda-sch-rules/scripts/check_sch_rules.py`：新增 `SCH-LB-11` 同页与跨页 BOM 隐藏 `Value` 一致性机检，拦截相同 `Supplier Part` / `Manufacturer Part` 写入不同 `Value` 导致的 BOM 拆行；补充 `SHT4x` 等禁焊中心衬底删减时的 `SYMBOL ↔ FOOTPRINT` 引脚数同步规范（防 `PIN2PAD` ERC）。
+  - 规范沉淀（`references/ei_dfm_mech.md`、`references/analog_sensor_audio.md`、`references/cli_workflow.md`、`references/stackup_power.md`）：补充 EasyEDA Pro `4.1.x` `-3937.008` mil（`-100 mm`）硬关闭焊盘钢网阈值、立创弹簧顶针库封装双叠 `num="1"`（SMD+THT）拆雷、`DNP` 贴片坐标（`.csv`/`.xlsx`）二次剔除、窄间距（`<2.54 mm`）核心板背面触点用 `≤Ø1.50 mm` 无凸缘直筒顶针 `0.000 mm` 水平正对、异形连接器 `NPTH.DRL` 防呆柱极性核对、物理叠层对称性校验及 `4.1.140` 强制 ECO / DRC 规则嵌套 / 离线折线化简 `seg_blocked_exact` 防越障守卫。
 - 新增 [Case 5 · 平衡车主控板 P4E](cases/case5_bal_car_ctrl_p4e/)，收录嘉立创 PCB 与正反面正交视图、安装尺寸、接口针序、GPIO、碎铜对照和检查结果。保留 CN1 与 U4 的严格 DRC 间距报错。未公开工程源文件或生产包。
 - 发布 [Case 2 · AI HEAD R7](cases/case2_buck_mcu_4layer/) 的可编辑工程、嘉立创 PCB 和正反面正交视图、画板任务书、接口与器件清单。增加主控板对位、布线评分和公开包完整性测试，保留 v1.1 历史档案。
 - 将 Case 1（`FOC_LL v1.0` / Board1）首页右图改为同比例（`4:3`、`480×360`、`12fps`、`851 KB`）双轮无刷电机台架联调动态 WebP，并将上位机实时监控与 2 段手持拨轮交互动态 WebP 收纳进折叠区（托管于 `media` 孤儿分支并固定提交哈希）。

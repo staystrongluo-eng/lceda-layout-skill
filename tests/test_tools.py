@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -207,9 +208,38 @@ class TestCliBridgeAndDatasheet(unittest.TestCase):
             self.assertEqual(pcb_uuid, "5e54e03f8ccaa776")
             js = cli_bridge.build_repour_and_drc_js(fallback_pcb_uuid=pcb_uuid, wait_ms=3000)
             self.assertIn("eda.dmt_Project.getCurrentProjectInfo()", js)
+            self.assertIn("p && p.uuid && p.data && p.data.length > 0", js)
             self.assertIn("eda.dmt_EditorControl.openDocument(pcbUuid)", js)
             self.assertIn('"5e54e03f8ccaa776"', js)
             self.assertIn("3000", js)
+
+    def test_open_project_headless_vs_no_headless_and_gui_workspace(self):
+        with tempfile.TemporaryDirectory() as td:
+            eprj = Path(td) / "demo.eprj3"
+            eprj.write_text(
+                json.dumps({"profile": {"pcbs": {"pcb_demo": {"uuid": "pcb_demo"}}}}),
+                encoding="utf-8",
+            )
+            with mock.patch.object(cli_bridge, "_run_lceda_cmd") as m_run, \
+                 mock.patch.object(cli_bridge, "close_session") as m_close:
+                m_run.return_value = {
+                    "returncode": 0,
+                    "ok": True,
+                    "stdout": "{}",
+                    "stderr": "",
+                    "json": {"ok": True, "value": {"sessionId": "sess-gui-1", "headless": False}},
+                }
+                cli_bridge.open_project(Path("lceda-pro.exe"), eprj, headless=True)
+                self.assertEqual(m_run.call_args[0][1][-2:], ["--headless", "true"])
+
+                cli_bridge.open_project(Path("lceda-pro.exe"), eprj, headless=False)
+                self.assertEqual(m_run.call_args[0][1][-1], "--no-headless")
+
+                res = cli_bridge.open_gui_workspace(Path("lceda-pro.exe"), eprj)
+                self.assertTrue(res["ok"])
+                self.assertEqual(res["session_id"], "sess-gui-1")
+                self.assertFalse(res["headless"])
+                m_close.assert_not_called()
 
     def test_datasheet_missing_layout_marks_blocked(self):
         res = extract_layout.map_to_measurable_criteria([], doc_name="empty.pdf")
