@@ -7,7 +7,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills" / "lceda-sch-rules" / "scripts"))
+_SCH_SCRIPTS = ROOT / "skills" / "lceda-sch-rules" / "scripts"
+if not _SCH_SCRIPTS.is_dir():
+    _SCH_SCRIPTS = ROOT.parent / "lceda-sch-rules" / "scripts"
+sys.path.insert(0, str(_SCH_SCRIPTS))
 
 import check_sch_rules
 
@@ -178,6 +181,59 @@ class TestSchRulesChecker(unittest.TestCase):
         issues_oob = self._run_fixture(cross_box_wire=True)
         rids_oob = {rid for _, rid, _ in issues_oob}
         self.assertIn("SCH-BX-05", rids_oob)
+
+    def test_wire_net_attribute_is_allowed(self):
+        content = _build_minimal_esch2()
+        content += _rec({"type": "ATTR", "ticket": 1, "id": "a_sig_net"}, {"parentId": "w_sig", "key": "NET", "value": "SIG_OUT"}) + "\n"
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "1_PWR.esch2"
+            p.write_text(content, encoding="utf-8")
+            _, issues = check_sch_rules.check_sheet(str(p))
+        self.assertNotIn("SCH-NF-02", {rid for _, rid, _ in issues})
+
+    def test_wire_net_power_styling_and_multiline_note_exclusion(self):
+        content = _build_minimal_esch2()
+        # Uncolored wire labeled with power net VBUS_5V via native wire NET attr -> must trigger SCH-WR-01
+        content += _rec({"type": "WIRE", "ticket": 1, "id": "w_vbus_bad"}, {"zIndex": 4}) + "\n"
+        content += _rec({"type": "LINE", "ticket": 1, "id": "l_vbus_bad"}, {
+            "lineGroup": "w_vbus_bad", "startX": 60, "startY": 550, "endX": 120, "endY": 550,
+            "strokeColor": None, "strokeWidth": 1,
+        }) + "\n"
+        content += _rec({"type": "ATTR", "ticket": 1, "id": "a_vbus_bad"}, {
+            "parentId": "w_vbus_bad", "key": "NET", "value": "VBUS_5V",
+        }) + "\n"
+        # Bottom-left multi-line note block outside module boxes (x=50 < 460, y=120 < 230) -> must NOT trigger SCH-BX-06
+        content += _rec({"type": "TEXT", "ticket": 1, "id": "t_note"}, {
+            "x": 50, "y": 120, "fontSize": 9, "fontWeight": False,
+            "color": "#333333", "value": "NOTES:\n1. VBUS_5V output only",
+        }) + "\n"
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "1_PWR.esch2"
+            p.write_text(content, encoding="utf-8")
+            _, issues = check_sch_rules.check_sheet(str(p))
+        rids = {rid for _, rid, _ in issues}
+        self.assertIn("SCH-WR-01", rids)
+        self.assertNotIn("SCH-BX-06", rids)
+
+    def test_detects_same_mpn_inconsistent_value_bom_split(self):
+        content = _build_minimal_esch2()
+        # Add two headers sharing Supplier Part C492405 but carrying different hidden Value strings
+        for cid, des, x, val in [
+            ("c_j2", "J2", 280, "UART_CAN_6P"),
+            ("c_j3", "J3", 360, "DEBUG_SPI_6P"),
+        ]:
+            content += _rec({"type": "COMPONENT", "ticket": 1, "id": cid}, {"x": x, "y": 560, "rotation": 0, "isMirror": False}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_s"}, {"parentId": cid, "key": "Symbol", "value": "sym_u1"}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_d"}, {"parentId": cid, "key": "Designator", "value": des, "valueVisible": True}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_n"}, {"parentId": cid, "key": "Name", "value": "1x6P", "valueVisible": True}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_sp"}, {"parentId": cid, "key": "Supplier Part", "value": "C492405", "valueVisible": False}) + "\n"
+            content += _rec({"type": "ATTR", "ticket": 1, "id": f"{cid}_v"}, {"parentId": cid, "key": "Value", "value": val, "valueVisible": False}) + "\n"
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "1_PWR.esch2"
+            p.write_text(content, encoding="utf-8")
+            _, issues = check_sch_rules.check_sheet(str(p))
+        rids = {rid for _, rid, _ in issues}
+        self.assertIn("SCH-LB-11", rids)
 
 
 if __name__ == "__main__":

@@ -87,15 +87,92 @@ def point_on_seg(px, py, x1, y1, x2, y2, tol=0.6):
     return False
 
 
+CONTROL_NET_SUFFIXES = (
+    "_EN", "_DIS", "_PG", "_PGOOD", "_OK", "_DET", "_MON", "_SENSE", "_SNS",
+    "_FB", "_CTRL", "_FAULT", "_NFAULT", "_FLT", "_RST", "_NRST", "_INT", "_ALERT",
+)
+
+
 def is_power_net(name):
     if not name:
         return False
     u = name.upper()
     if any(g in u for g in ("GND", "VSS")):
         return False
-    if u.startswith("ADC_"):
+    if u.startswith("ADC_") or u.endswith(CONTROL_NET_SUFFIXES):
         return False
     return any(tok in u for tok in POWER_NET_HINTS)
+
+
+_PLACEHOLDER_MPNS = {"", "-", "--", "NA", "N/A", "NC", "DNP", "TBD", "NONE", "NULL"}
+
+
+def _extract_sheet_bom_entries(path):
+    """Return list of (sheet_name, designator, part_key, value_str) for real components (docType == 2)."""
+    sname = os.path.splitext(os.path.basename(path))[0]
+    docs = parse_v3_docs(path)
+    symbols = {}
+    sch = None
+    for head, recs in docs:
+        dt = head.get("docType")
+        if dt == "SYMBOL":
+            meta = recs.get(("META", "META"), {})
+            symbols[head["uuid"]] = {"docType": meta.get("docType")}
+        elif dt == "SCH_PAGE":
+            sch = recs
+    if sch is None:
+        return []
+
+    comps = {}
+    comp_attrs = collections.defaultdict(list)
+    for (t, rid), d in sch.items():
+        if t == "COMPONENT":
+            comps[rid] = d
+    for (t, rid), d in sch.items():
+        if t == "ATTR":
+            pid = d.get("parentId", "")
+            if pid in comps:
+                comp_attrs[pid].append(d)
+
+    entries = []
+    for cid in comps:
+        amap = {a["key"]: a for a in comp_attrs[cid] if a.get("key")}
+        sym = symbols.get(amap.get("Symbol", {}).get("value", ""), {})
+        if sym.get("docType") != 2:
+            continue
+        des = str(amap.get("Designator", {}).get("value") or "").strip()
+        sup = str(amap.get("Supplier Part", {}).get("value") or "").strip().upper()
+        mpn = str(amap.get("Manufacturer Part", {}).get("value") or "").strip()
+        part_key = ""
+        if re.match(r"^C\d{3,}$", sup):
+            part_key = f"LCSC:{sup}"
+        elif mpn and mpn.upper() not in _PLACEHOLDER_MPNS:
+            part_key = f"MPN:{mpn.upper()}"
+        if not part_key or "Value" not in amap:
+            continue
+        val = str(amap.get("Value", {}).get("value") or "").strip()
+        entries.append((sname, des or cid, part_key, val))
+    return entries
+
+
+def find_bom_value_mismatches(entries):
+    """Detect identical Supplier Part / MPN components carrying inconsistent Value strings (SCH-LB-11)."""
+    grouped = collections.defaultdict(list)
+    for sname, des, part_key, val in entries:
+        grouped[part_key].append((sname, des, val))
+    mismatches = []
+    for part_key, items in sorted(grouped.items()):
+        distinct_vals = sorted({v for _, _, v in items})
+        if len(distinct_vals) > 1:
+            detail = ", ".join(f"{s}:{d}='{v}'" for s, d, v in items[:4])
+            if len(items) > 4:
+                detail += ", ..."
+            mismatches.append((
+                "WARN",
+                "SCH-LB-11",
+                f"Same part ({part_key}) has inconsistent hidden Value {distinct_vals} ({detail}), splitting BOM rows",
+            ))
+    return mismatches
 
 
 def check_sheet(path):
@@ -135,7 +212,7 @@ def check_sheet(path):
     comp_attrs = collections.defaultdict(list)
     wires = {}
     wire_lines = collections.defaultdict(list)
-    wire_attrs = collections.defaultdict(list)
+    wire_net_attrs = collections.defaultdict(list)
     rects = []
     texts = []
 
@@ -158,7 +235,7 @@ def check_sheet(path):
             if pid in comps:
                 comp_attrs[pid].append(d)
             elif pid in wires:
-                wire_attrs[pid].append(d)
+                wire_net_attrs[pid].append(d)
 
     # 1. Check A4 frame (SCH-SH-01)
     has_a4 = False
@@ -192,15 +269,20 @@ def check_sheet(path):
         elif x2 > TITLE_BLOCK_X1 and y1 < SAFE_TITLE_CLEARANCE_Y:
             issues.append(("WARN", "SCH-SH-03", f"Box [{x1},{x2}]x[{y1},{y2}] clearance above title block < 40 (Y1={y1} < {SAFE_TITLE_CLEARANCE_Y})"))
 
-    # 3. Check module titles (SCH-BX-06..08)
+    # 3. Check module titles vs bottom-left design note blocks (SCH-BX-06..08)
     for rid, tx in texts:
         val = tx.get("value", "").strip()
         if not val:
             continue
         x, y = tx.get("x", 0), tx.get("y", 0)
+        matched = [b for b in boxes if b[0] <= x <= b[1] and b[2] <= y <= b[3]]
+        is_note_block = ("\n" in val) or (not matched and x < TITLE_BLOCK_X1 and y < SAFE_TITLE_CLEARANCE_Y)
+        if is_note_block:
+            if x >= TITLE_BLOCK_X1 and y <= TITLE_BLOCK_Y2:
+                issues.append(("ERROR", "SCH-SH-03", f"Note text '{val[:24]}' intrudes into A4 title block"))
+            continue
         if (tx.get("color") or "").upper() != EXPECTED_TITLE_COLOR or tx.get("fontSize") != EXPECTED_TITLE_SIZE or not tx.get("fontWeight"):
             issues.append(("WARN", "SCH-BX-06", f"Title '{val[:24]}' style mismatch: color={tx.get('color')} sz={tx.get('fontSize')} bold={tx.get('fontWeight')}"))
-        matched = [b for b in boxes if b[0] <= x <= b[1] and b[2] <= y <= b[3]]
         if matched:
             b = matched[0]
             dx, dy = round(x - b[0], 1), round(y - b[3], 1)
@@ -277,7 +359,7 @@ def check_sheet(path):
             if (round(wx, 1), round(wy, 1)) in part_pin_pts:
                 issues.append(("ERROR", "SCH-NF-01", f"NetFlag/Port '{net_name}' ({sym_t}) at ({cx},{cy}) is placed directly on a component pin"))
 
-    # 5. Check wires: orthogonal, grid-5, bare NETLABEL, color/width, cross-box
+    # 5. Check wires: orthogonal, grid-5, wire NET attributes (allowed native wire labels), color/width, cross-box
     non_ortho = 0
     zero_len = 0
     manual_green = 0
@@ -285,10 +367,19 @@ def check_sheet(path):
     wire_oob = 0
 
     for wid, segs in wire_lines.items():
-        for a in wire_attrs[wid]:
-            if a.get("key") == "NET" and a.get("value"):
-                issues.append(("WARN", "SCH-NF-02", f"Wire {wid} has bare NETLABEL '{a.get('value')}' (prefer NetPort/Power/Ground symbol)"))
+        # Wire NET attributes are native wire net labels; SCH-NF-02 selects them for
+        # dense-pin/direct in-box connections and reserves NetPort for wide spacing.
         touched_nets = set()
+        w_obj = wires.get(wid, {})
+        if isinstance(w_obj.get("net"), str) and w_obj["net"].strip():
+            touched_nets.add(w_obj["net"].strip())
+        for wa in wire_net_attrs.get(wid, []):
+            if str(wa.get("key", "")).upper() in ("NET", "NAME"):
+                wn = str(wa.get("value", "") or "").strip()
+                if wn:
+                    touched_nets.add(wn)
+                    if not wn.startswith("$") and not re.match(r"^[A-Z0-9_]+$", wn):
+                        issues.append(("WARN", "SCH-LB-07", f"Wire net '{wn}' is not UPPER_SNAKE_CASE"))
         for s in segs:
             x1, y1, x2, y2 = s.get("startX", 0), s.get("startY", 0), s.get("endX", 0), s.get("endY", 0)
             dx, dy = x2 - x1, y2 - y1
@@ -335,6 +426,9 @@ def check_sheet(path):
     if part_count > 55:
         issues.append(("WARN", "SCH-SH-05", f"High sheet density: {part_count} parts (recommended <= 50 per A4 sheet)"))
 
+    # 6. Same-sheet BOM Value consistency for identical MPN / LCSC Supplier Part (SCH-LB-11)
+    issues.extend(find_bom_value_mismatches(_extract_sheet_bom_entries(path)))
+
     return sname, issues
 
 
@@ -356,8 +450,14 @@ def main():
 
     total_err = 0
     total_warn = 0
+    all_bom_entries = []
+    reported_single_sheet_bom_msgs = set()
     for fpath in files:
         sname, issues = check_sheet(fpath)
+        all_bom_entries.extend(_extract_sheet_bom_entries(fpath))
+        for _, rid, msg in issues:
+            if rid == "SCH-LB-11":
+                reported_single_sheet_bom_msgs.add(msg.split(" has inconsistent ")[0])
         errs = [x for x in issues if x[0] == "ERROR"]
         warns = [x for x in issues if x[0] == "WARN"]
         total_err += len(errs)
@@ -366,6 +466,17 @@ def main():
         print(f"[{status}] {sname}: {len(errs)} ERROR(s), {len(warns)} WARN(s)")
         for sev, rid, msg in issues:
             print(f"  {sev:5s} [{rid}] {msg}")
+
+    if len(files) > 1:
+        cross_issues = [
+            x for x in find_bom_value_mismatches(all_bom_entries)
+            if x[2].split(" has inconsistent ")[0] not in reported_single_sheet_bom_msgs
+        ]
+        if cross_issues:
+            total_warn += len(cross_issues)
+            print(f"[PASS] CROSS_SHEET_BOM: 0 ERROR(s), {len(cross_issues)} WARN(s)")
+            for sev, rid, msg in cross_issues:
+                print(f"  {sev:5s} [{rid}] {msg}")
 
     print("-" * 60)
     print(f"SUMMARY: {len(files)} sheet(s) checked | {total_err} ERROR(s), {total_warn} WARN(s)")

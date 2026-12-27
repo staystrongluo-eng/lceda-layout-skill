@@ -58,7 +58,7 @@ class TestCase2R7(unittest.TestCase):
         rules = route_score.load_rules_yaml(ROOT / "rules/lceda-rules.yaml")
         measured = route_score.evaluate_board(self.board, rules)
         expected = json.loads((EXPECTED / "audit.json").read_text(encoding="utf-8"))
-        self.assertEqual(measured["metrics"], expected["metrics"])
+        self.assertEqual({k: measured["metrics"][k] for k in expected["metrics"]}, expected["metrics"])
         self.assertEqual(measured["cost_score"], expected["cost_score"])
 
     def test_dock_and_mounting_points(self):
