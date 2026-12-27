@@ -1,0 +1,60 @@
+{
+  "units": "mm",
+  "origin": "lower left, top view",
+  "board": [
+    62,
+    42
+  ],
+  "corner_radius": 2,
+  "NPTH_diameter": 3.2,
+  "NPTH_centres": {
+    "H1": [
+      3.5,
+      38.5
+    ],
+    "H2": [
+      58.5,
+      38.5
+    ],
+    "H3": [
+      3.5,
+      3.5
+    ],
+    "H4": [
+      58.5,
+      3.5
+    ]
+  },
+  "J3_bottom_origin": [
+    31.0,
+    19.9
+  ],
+  "J3_top_view_pads": {
+    "1": [
+      27.19,
+      19.9
+    ],
+    "2": [
+      29.73,
+      19.9
+    ],
+    "3": [
+      32.27,
+      19.9
+    ],
+    "4": [
+      34.81,
+      19.9
+    ]
+  },
+  "antenna_no_copper_xyxy": [
+    0,
+    8.95,
+    6.76,
+    30.38
+  ],
+  "switch_node_pad_centre_distances": {
+    "U1.8-L1.1": 2.9579,
+    "U2.3-L2.2": 1.9474
+  }
+}

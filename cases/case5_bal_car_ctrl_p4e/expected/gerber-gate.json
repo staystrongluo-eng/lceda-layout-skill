@@ -1,0 +1,42 @@
+{
+  "board_source": "BAL_CAR_CTRL_P4E.eprj3",
+  "gerber_source": "BAL_CAR_CTRL_P4E.zip",
+  "passed": true,
+  "checks": {
+    "board_outline": {
+      "passed": true,
+      "board_mm": [
+        61.9999,
+        41.9999
+      ],
+      "gerber_gko_mm": [
+        62.0,
+        42.0
+      ]
+    },
+    "via_drills": {
+      "passed": true,
+      "board_via_count": 312,
+      "gerber_via_drl_hits": 312,
+      "gerber_via_tools_mm": {
+        "0.25mm": 29,
+        "0.3mm": 279,
+        "0.3048mm": 4
+      }
+    },
+    "components": {
+      "passed": true,
+      "board_component_count": 96,
+      "flying_probe_component_count": 96,
+      "missing_in_gerber": [],
+      "ignored_standalone_pads": [],
+      "identity_verified": true
+    },
+    "copper_layer_files": [
+      "Gerber_BottomLayer.GBL",
+      "Gerber_InnerLayer1.G1",
+      "Gerber_InnerLayer2.G2",
+      "Gerber_TopLayer.GTL"
+    ]
+  }
+}

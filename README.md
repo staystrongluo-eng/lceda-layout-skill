@@ -12,7 +12,7 @@
 
 ## 一句话定位
 
-本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、4/6 层板叠层与分地铺铜范式、四阶段布局布线闭环、反例拦截与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
+本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、2/4/6 层板叠层与分地铺铜范式、四阶段布局布线闭环、反例拦截与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
 
 ## 全流程演示视频
 
@@ -73,7 +73,7 @@
 | 文件 / 目录 | 角色 | 涵盖内容与触发时机 |
 |---|---|---|
 | **[`SKILL.md`](SKILL.md)** | **Skill 主入口（常驻加载）** | 含 YAML Frontmatter、§0 分阶段暂停纪律与回执模板、Phase 0–4 强门禁（含网表封装防呆）、7 条全局布线红线、独立审板模式（Review Mode）及按需路由表 |
-| **[`references/stackup_power.md`](references/stackup_power.md)** | **按需模块：叠层与基础电源** | 4/6 层叠层分配、AGND/PGND/GND 单点接地、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线 |
+| **[`references/stackup_power.md`](references/stackup_power.md)** | **按需模块：叠层与基础电源** | 2/4/6 层叠层分配、AGND/PGND/GND 单点接地、DC-DC 必铺铜、1 oz 线宽与阵列过孔量化基线 |
 | **[`references/power_topologies.md`](references/power_topologies.md)** | **按需模块：电源板多拓扑规范** | 反激（RCD/Y 电容/辅助绕组）、LLC（谐振腔/SR 开尔文检测）、PFC/SiC/GaN 并联对称、AC-DC 安规隔离与 EMI 单向流 |
 | **[`references/motor_bms.md`](references/motor_bms.md)** | **按需模块：电机驱动与 BMS** | 三相半桥对称、高频母线吸收、驱动与相线隔离、开尔文相电流采样、BMS 电芯均衡热隔离与背靠背 MOS 均流 |
 | **[`references/high_speed_digital.md`](references/high_speed_digital.md)** | **按需模块：高速数字与显控板** | DDR/MIPI/HDMI/千兆网/USB3 阻抗匹配、禁跨参考层分割、3W 蛇形等长绕线、AC 耦合电容挖空与低 Stub |
@@ -81,10 +81,11 @@
 | **[`references/analog_sensor_audio.md`](references/analog_sensor_audio.md)** | **按需模块：高精度模拟与音频** | 24-bit ADC/传感器模数分区与单点汇地、保护环、防热电动势对称、独立 VREF、I2S 时钟包地与 D 类功放滤波 |
 | **[`references/industrial_auto.md`](references/industrial_auto.md)** | **按需模块：工业总线与车载抗扰** | RS485/CAN-FD/PoE/车载抛负载 GDT→退耦→TVS 三级防护、隔离器全层净空、PE 机壳地单点泄放与 120 Ω 差分 |
 | **[`references/ei_dfm_mech.md`](references/ei_dfm_mech.md)** | **按需模块：常规电气/DFM/结构** | 开尔文采样、TVS/ESD 串联顺序、天线与电感净空、Via→Cap→Pin、DFM/DFA、嘉立创经济工艺防加价、板边/热隔离/DFT 与 4 类高频模块速查 |
-| **[`references/cli_workflow.md`](references/cli_workflow.md)** | **按需模块：质检与 CLI 闭环** | P1–P4 原生质检流水线、`lceda-pro` 官方 CLI 调用命令与 5 项实测避坑指南 |
+| **[`references/layout_review.md`](references/layout_review.md)** | **局部检查与交付复核** | 重复通道、端子排、丝印与 3D、焊盘引出、未拆段分支和双面地铜 |
+| **[`references/cli_workflow.md`](references/cli_workflow.md)** | **按需模块：质检与 CLI 闭环** | P1–P4 原生质检流水线、`lceda-pro` 官方 CLI 调用、临时会话回收与展示窗口保留 |
 | **[`skills/lceda-sch-rules/SKILL.md`](skills/lceda-sch-rules/SKILL.md)** | **独立 Skill：原理图画图规范** | 嘉立创EDA专业版 A4 分页分区框、编号标题、栅格节距、电源红粗线与正交走线、0 贴脚符号化端口与分域地、属性精简与 `.esch2` 自动体检脚本（`SCH-*` 独立编号，与 PCB 规则零冲突） |
 | **[`rules/LCEDA-RULES.md`](rules/LCEDA-RULES.md)** | **完整人工规范原文** | 资深硬件工程师全量布板规范与案例细节 |
-| **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（21 条，15 条 active）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
+| **[`rules/lceda-rules.yaml`](rules/lceda-rules.yaml)** | **机器可读判据（22 条，16 条 active）** | 供 `route_score.py` 读取的自动化评分阈值与规则清单 |
 | **[`tools/`](tools/)** | **原生工具链与 CLI 桥接** | `epru_reader.py` / `route_score.py` / `cli_bridge.py` / `drc_triage.py` / `gerber_gate.py` / `extract_layout.py` / `visual_report.py` / `auto_cleaner.py` |
 
 ### 2. 一键添加本 Skill（任选一种）
@@ -139,20 +140,46 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   </tr>
 </table>
 
-**`FOC_LL v1.0`（Board1）实板焊接与联调实拍**（仅供原板参考，不适用于下方 Board2 重布线副本）
+**`FOC_LL v1.0`（Board1）实板焊接与联调实拍**（仅供原板参考，不适用于下方 Board2 重布线副本；动图托管于 `media` 孤儿分支，点击可看完整 MP4）
 
 <table>
   <tr>
     <th width="50%" align="center">实板上电特写（透明 3D 打印底壳 + 指示灯点亮）</th>
-    <th width="50%" align="center">双轮无刷电机台架联调实拍</th>
+    <th width="50%" align="center">双轮无刷电机台架联调实拍（4:3 动图 · 点击看原视频）</th>
   </tr>
   <tr>
     <td width="50%" align="center"><a href="docs/images/case1_foc_hw_bench.jpg"><img src="docs/images/case1_foc_hw_bench.jpg" alt="FOC_LL v1.0 实板上电特写" width="100%" /></a></td>
-    <td width="50%" align="center"><a href="docs/images/case1_foc_hw_dual_motor.jpg"><img src="docs/images/case1_foc_hw_dual_motor.jpg" alt="FOC_LL v1.0 双轮无刷电机联调实拍" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_dual_motor.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/d1e35bef7b13c3be81462090c520cc858809b2f8/case1_foc_hw_dual_motor.webp" alt="FOC_LL v1.0 双轮无刷电机台架联调动图" width="100%" /></a></td>
   </tr>
 </table>
 
-> 实机固件、**FOC_LL Studio** 上位机源码与完整闭环实验数据（`20 kHz` 电流环、齿槽 ↓78%、`1058 RPM` 极速、60 s 耐久、板载 `2 kHz` 零延迟随动 48.6 圈）：[源码目录](cases/case1_dual_foc_6layer/FOC_LL/) · [实验测试报告](cases/case1_dual_foc_6layer/FOC_LL/TEST_REPORT.md)
+<details>
+<summary>展开查看上位机实时监控与手持拨轮交互动图（点击可看完整 MP4）</summary>
+
+<p align="center">
+  <a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_dual_host.mp4">
+    <img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_dual_host.webp" alt="FOC_LL v1.0 双轴实拍与 FOC_LL Studio 上位机实时监控动图" width="100%" />
+  </a>
+  <br />
+  <sub>双轴电机实拍与 <strong>FOC_LL Studio</strong> 上位机实时监控（点击观看 1080p 同步原声完整 MP4）</sub>
+</p>
+
+<table>
+  <tr>
+    <th width="50%" align="center">手持拨轮交互实拍 1</th>
+    <th width="50%" align="center">手持拨轮交互实拍 2</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact1.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_hw_interact1.webp" alt="FOC_LL v1.0 手持拨轮交互实拍 1" width="100%" /></a></td>
+    <td width="50%" align="center"><a href="https://github.com/staystrongluo-eng/lceda-layout-skill/blob/media/case1_foc_hw_interact2.mp4"><img src="https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skill/df792ecd27905c780243713ecf0069aa15fa432b/case1_foc_hw_interact2.webp" alt="FOC_LL v1.0 手持拨轮交互实拍 2" width="100%" /></a></td>
+  </tr>
+</table>
+
+</details>
+
+> **Board1 实板测试（FOC_LL v1.0）**：在 `30 RPM` 指令下，开启齿槽补偿后，M0 / M1 转速波动峰峰值分别由 `44.36 → 10.06 RPM`、`52.82 → 11.87 RPM`，降低约 **77% / 78%**；双轴以 `+500 / -500 RPM` 指令连续运行 `60 s`，实测平均转速为 `+499.3 / -499.6 RPM`，该次运行未报告故障。
+>
+> 实机固件、**FOC_LL Studio** 上位机源码与实验记录（`20 kHz` 电流环、约 `1058 RPM` 实测稳态转速、板载 `2 kHz` 主从随动且不经 USB 转发，实测 `48.6 圈`）：[源码目录](cases/case1_dual_foc_6layer/FOC_LL/) · [实验测试报告](cases/case1_dual_foc_6layer/FOC_LL/TEST_REPORT.md)
 
 **FOC_LL Board2 的重布线由 GPT-6.3 Astra 完成**
 
@@ -162,22 +189,49 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 
 62 × 42 mm · 133 个元件 · [可编辑工程](cases/case4_foc_board2/input/FOC_LL_Board2.zip) · [前后对比](cases/case4_foc_board2/) · [严格 DRC](cases/case4_foc_board2/expected/drc.json)
 
-发布副本通过嘉立创严格 DRC 和 Gerber 一致性检查。打样前仍需复核回流孔距离和盘中孔工艺。
+发布副本通过嘉立创严格 DRC 和 Gerber 一致性检查。打样前仍需复核回流孔距离和盘中孔工艺。 暂无该重布线副本的公开实板测试记录；上方 Board1 的实测数据不适用于 Board2。
 
-### Case 2：4 层平衡小车 AI 控制板（`AI HEAD v1.1` · 旧版，非最新版测试）
+### Case 2 · 平衡小车 AI 扩展板（AI HEAD R7）
+
+[查看案例与复现步骤](cases/case2_buck_mcu_4layer/) · [下载嘉立创可编辑工程](cases/case2_buck_mcu_4layer/input/AI_HEAD_R7.zip) · [画板任务书](cases/case2_buck_mcu_4layer/DESIGN.md) · [器件清单](cases/case2_buck_mcu_4layer/parts.csv) · [引脚表](cases/case2_buck_mcu_4layer/pinout.csv)
+
+四层 ESP32-S3 扩展板，带摄像头、LCD 和音频接口。主体 62 × 42 mm，四孔中心距 55 × 35 mm。底面 4P 磁吸座按 P4C 与 [P4E 主控板](cases/case5_bal_car_ctrl_p4e/)的孔位设计，四个孔和四个触点的[设计坐标逐一吻合](cases/case2_buck_mcu_4layer/expected/r7/p4c-fit.csv)。
 
 <table>
   <tr>
-    <th width="33%" align="center">3D 顶层渲染（ESP32-S3 + 音频/屏/摄像头）</th>
-    <th width="33%" align="center">3D 底层渲染（磁吸 Dock + 阻容布局）</th>
-    <th width="33%" align="center">2D 顶层走线与 4 层铺铜</th>
+    <th width="33%" align="center">2D 正面</th>
+    <th width="33%" align="center">2D 背面</th>
+    <th width="33%" align="center">PCB 布线</th>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="docs/images/case2_car_3d_top.png" alt="Case 2 3D Top" width="100%" /></td>
-    <td width="33%" align="center"><img src="docs/images/case2_car_3d_bottom.png" alt="Case 2 3D Bottom" width="100%" /></td>
-    <td width="33%" align="center"><img src="docs/images/case2_car_pcb_layout.png" alt="Case 2 2D Layout" width="100%" /></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-ortho-top-0bee5fa2.png"><img src="cases/case2_buck_mcu_4layer/images/r7-ortho-top-0bee5fa2.png" width="100%" alt="R7 正面，ESP32-S3、按键与接口" /></a></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-ortho-bottom-93faa3b5.png"><img src="cases/case2_buck_mcu_4layer/images/r7-ortho-bottom-93faa3b5.png" width="100%" alt="R7 背面，阻容与 J1 孔位" /></a></td>
+    <td width="33%" align="center"><a href="cases/case2_buck_mcu_4layer/images/r7-pcb-view.png"><img src="cases/case2_buck_mcu_4layer/images/r7-pcb-view.png" width="100%" alt="R7 顶视图，天线缺口、布线与覆铜" /></a></td>
   </tr>
 </table>
+
+从 R6 到 R7，走线由 739 段降至 660 段，总长缩短 57.41 mm。公开包解压后重建 27 区覆铜，[严格 DRC 通过](cases/case2_buck_mcu_4layer/expected/r7/drc.json)。背面 J1 仅显示焊盘和轮廓。118 处焊盘出线、3 处器件中心穿越及实物叠装仍需复核。[查看 v1.1 历史记录](cases/case2_buck_mcu_4layer/V1.1.md)
+
+### Case 5 · 平衡车主控板（BAL_CAR_CTRL P4E）
+
+**62 × 42 mm · 4 层 · 96 个器件**　ESP32-S3 + 六轴 IMU，通过 CAN 与独立 FOC 驱动板通信。正反面图取自嘉立创 EDA 专业版的 3D 预览，采用正交投影。
+
+<table>
+  <tr>
+    <th width="33%" align="center">2D 正面</th>
+    <th width="33%" align="center">2D 背面</th>
+    <th width="33%" align="center">PCB 布线</th>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-top-1d32c636.png"><img src="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-top-1d32c636.png" width="100%" alt="P4E 正面，ESP32-S3 与电源区" /></a></td>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-bottom-8dfcf022.png"><img src="cases/case5_bal_car_ctrl_p4e/images/p4e-ortho-bottom-8dfcf022.png" width="100%" alt="P4E 背面，磁吸座焊孔与 CAN 收发器" /></a></td>
+    <td width="33%" align="center"><a href="cases/case5_bal_car_ctrl_p4e/images/pcb-view.png"><img src="cases/case5_bal_car_ctrl_p4e/images/pcb-view.png" width="100%" alt="P4E 顶视图，天线禁布区、布线与覆铜" /></a></td>
+  </tr>
+</table>
+
+[案例档案](cases/case5_bal_car_ctrl_p4e/) · [孔位和安装尺寸](cases/case5_bal_car_ctrl_p4e/images/mechanical.svg) · [线束与 GPIO](cases/case5_bal_car_ctrl_p4e/hardware/) · [四层铜面](cases/case5_bal_car_ctrl_p4e/images/layers.png) · [绘板要求与检查记录](cases/case5_bal_car_ctrl_p4e/REVIEW.md)
+
+P4D 到 P4E 的顶底层窄地铜候选从 52 处降至 12 处。**工程复核版**，原生严格 DRC 仍有 1 项 CN1 与 U4 间距报错，未放行打样。
 
 ## 官方 CLI 接入与职责分工
 
@@ -190,7 +244,8 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
   4. `lceda-pro session close --session <id> --destroy`：任务结束后自动清理无头会话，不干扰用户可见窗口。
   - **本机双案例实测证据**：
     - Case 1（6 层 `FOC_LL`）：官方 CLI 严格 DRC 通过（[`benchmarks/logs/cli_case1_drc.json`](benchmarks/logs/cli_case1_drc.json)，`passed: true`，耗时 `6194 ms`）。
-    - Case 2（4 层平衡小车）：官方 CLI 全部 6 块覆铜重建成功 + 严格 DRC 通过（[`benchmarks/logs/cli_case2_drc.json`](benchmarks/logs/cli_case2_drc.json)，`repourOk: 6`，`passed: true`，耗时 `14979 ms`）。
+    - Case 2（历史版 AI HEAD v1.1）：官方 CLI 全部 6 块覆铜重建成功 + 严格 DRC 通过（[`benchmarks/logs/cli_case2_drc.json`](benchmarks/logs/cli_case2_drc.json)，`repourOk: 6`，`passed: true`，耗时 `14979 ms`）。
+    - [Case 2 · AI HEAD R7](cases/case2_buck_mcu_4layer/expected/r7/drc.json) 在嘉立创 EDA 专业版 4.1.140 下从公开工程重建 27 个铜区，严格 DRC 通过。
 - **Python 原生工具链分工（补齐官方 DRC 盲区）**：
   - 官方 DRC 仅检查电气/间距/连通性，不检查“拉长斜线、穿电容中心、T 型分叉、碎线段、回流地孔过远”等工程工艺缺陷；因此由 `epru_reader.py` + `route_score.py` 直接解析 `.eprj3` / `.epro2` / `.epru` 进行几何与美学量化评分，并配合 `extract_layout.py`、`drc_triage.py` 与 `gerber_gate.py` 完成全流程闭环。
 
@@ -227,6 +282,12 @@ curl -fsSL https://raw.githubusercontent.com/staystrongluo-eng/lceda-layout-skil
 ```
 
 ## 运行命令
+
+在 Windows PowerShell 中运行测试时，如遇中文输出解码错误，可先执行 `$env:PYTHONUTF8 = "1"`，让 Python 主进程和子进程统一使用 UTF-8。
+
+运行第 3 步后，查看 `audit.json` 中的 `fanout_review`。例如，支线端点落在一条完整主线的中部时，共端点计数 `t_junction_node_count` 可能为 0，此时应检查 `unsplit_t` 的位置和线段 ID。焊盘侧出、斜出、偏心和过早转角列在 `pad_exits`。这些候选供[逐处看图复核](references/layout_review.md)，不改变原代价分。若 `pads_examined` 为 0，说明没有符合条件的焊盘可供检查。
+
+批量质检请用临时工程副本。`run_drc_and_repour` 会关闭自己创建的临时窗口，包括可见的调试窗口。需要用户继续操作的展示窗口请单独管理，见 [CLI 工作流](references/cli_workflow.md)。
 
 > 说明：`lceda-pro open --path` 支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`（**不含 `.epro2`**）。只读解析可直接读取 `.epro2` / `.epru`，写回与官方 CLI DRC 核验须使用 `.eprj3`。
 
@@ -267,14 +328,15 @@ python -m unittest discover -s tests -v
 
 ## 测试案例与预期结果
 
-Case 1、2 是历史实测归档，仓库未发布原始工程，无法从公开文件重跑原案例。公开复现实板质检请用 [Case 4 · Board2](cases/case4_foc_board2/)；Case 3 是熔断逻辑的样例，不代表在实板上完成回滚。
+公开工程可从 [Case 2 · 四层 AI HEAD R7](cases/case2_buck_mcu_4layer/) 或 [Case 4 · 六层 FOC_LL Board2](cases/case4_foc_board2/) 开始复核。Case 1 原板和 Case 2 v1.1 仅保留历史实测，Case 3 用样例验证熔断逻辑。
 
 | 案例目录 | 定位 | 预期结果 |
 |---|---|---|
 | `cases/case1_dual_foc_6layer/` | 真实已打样 6 层双路 FOC 板（`FOC_LL`，62.00 × 42.00 mm，由 Gemini 4 Neon 超高 + Google Antigravity 完成设计） | 原生解析 27,029 条记录 0 错误；检出 725 段 `<0.5 mm` 碎线段、48 处 90° 拐角、12 处锐角回折、1 段 `>3 mm` 长斜线与 8 处穿器件中心（代价分 `656,534.5`）；Gerber 闸门 100% 一致通过；本机 `lceda-pro 4.1.128` 严格 DRC 通过（`cli_case1_drc.json`，6194 ms） |
 | [FOC_LL Board2（Case 1 重布线）](cases/case4_foc_board2/) | 在原双路 FOC 的独立板副本上重新布线 | 1,834 → 1,352 段，短于 0.5 mm 的线段 725 → 0，T 型分叉 18 → 0。29 区覆铜重建，432 个过孔与 Gerber 一致 |
-| `cases/case2_buck_mcu_4layer/` | 4 层 ESP32-S3 + SY8089AAAC 平衡小车 AI 控制板（`64.00 × 39.20 mm`，旧版，非最新版测试） | 原生解析 16,512 条记录 0 错误，Inner1/Inner2 信号线为 0（符合 `RT-04`）；检出 22 段非 45° 走线、30 段 `>3 mm` 长斜线、16 处穿器件中心、326 段 `<0.5 mm` 碎线、25 处 90° 拐角与 13 个 T 型节点（代价分 `366,842.19`）；本机 `lceda-pro 4.1.128` 6 块覆铜重建 + 严格 DRC 通过（`cli_case2_drc.json`，14979 ms） |
+| [AI HEAD R7（Case 2）](cases/case2_buck_mcu_4layer/) | 四层 ESP32-S3 + SY8089AAAC，含三页原理图和 PCB | 6,800 条记录解析无错误，114 个元件、83 个网络。内层信号线、短于 0.5 mm 的线段和直角转弯均为 0。167 个非地过孔在 1 mm 内均有地孔。详见[布线评分](cases/case2_buck_mcu_4layer/expected/r7/audit.json) |
 | `cases/case3_conflict_recovery/` | DRC 拥堵聚类与 2 次熔断恢复用例 | 5 条违规去重为 4 条、识别拥堵区并标记 `rip_up_and_reroute`，迭代 `4→4→4` 触发熔断回滚（已实测产出 `triage_breaker_report.json`） |
+| [Case 5 · 平衡车主控板 P4E](cases/case5_bal_car_ctrl_p4e/) | 四层 ESP32-S3 主控板，公开图纸与检查记录，工程未公开 | 409 段走线，119 个非地过孔均在 1 mm 内有地孔。严格 DRC 余 1 项器件间距报错 |
 
 ## 验收与实测
 

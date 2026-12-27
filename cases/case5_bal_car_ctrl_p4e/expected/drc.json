@@ -1,0 +1,34 @@
+{
+  "editor": "JLCEDA Pro 4.1.140",
+  "document": "PCB1",
+  "durationMs": 24221,
+  "repourOk": 30,
+  "repourErr": null,
+  "passed": false,
+  "detail": {
+    "state": "failed",
+    "totalCount": 1,
+    "failedItems": 0,
+    "violations": [
+      {
+        "ruleName": "otherClearance",
+        "errorType": "Other Spacing",
+        "layerIds": [
+          1
+        ],
+        "obj1": "CN1",
+        "obj1Type": "Device",
+        "obj2": "U4",
+        "obj2Type": "Device",
+        "explanation": "otherClearance",
+        "globalIndex": "err1",
+        "position_mm": {
+          "x": 26.125,
+          "y": 27.0309
+        },
+        "clearance_mil": 0.3937,
+        "minDistance_mil": 0
+      }
+    ]
+  }
+}

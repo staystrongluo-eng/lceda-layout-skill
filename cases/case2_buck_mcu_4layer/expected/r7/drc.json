@@ -1,0 +1,12 @@
+{
+  "tool": "cli_bridge.py --drc",
+  "version": "4.1.140",
+  "board": "PCB1",
+  "input_zip_sha256": "5a86792e69cf37e19576b00461eaf595be8717fd76cfd8c62179c74d1085b980",
+  "verified": true,
+  "durationMs": 33196,
+  "repourOk": 27,
+  "repourErr": null,
+  "passed": true,
+  "detail": null
+}

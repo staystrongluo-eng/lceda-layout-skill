@@ -1,6 +1,6 @@
 # 原生质检流水线与嘉立创EDA CLI 调用约束（按需加载）
 
-> 适用时机：执行 Phase 4 验收、调用 Python 原生解析/评分/熔断/Gerber 校验工具，或调用官方 `lceda-pro` CLI 时读取。
+> 适用时机：执行 Phase 4 验收、调用 Python 原生解析/评分/熔断/Gerber 校验工具，或调用官方 `lceda-pro` CLI、切换版本和清理工程窗口时读取。
 
 ## 1. 原生质检与局部修复闭环（P1–P4）
 
@@ -32,10 +32,17 @@ Gerber 检查不一致时仍会写入 JSON 报告，控制台显示 `[FAIL]`，�
   2. **Windows PowerShell UTF-8 与 stdout 陷阱**：PowerShell 直接调用捕获不到 stdout，且 `open` 与 `invoke` 存在 GBK/UTF-8 编码差异，必须先设置 `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)` 并通过 `| Out-String` 捕获、按 `bytes` 安全解码（已封装于 `tools/cli_bridge.py`）。
   3. **BETA 覆铜接口容错**：`eda.pcb_PrimitivePour.rebuildAllCopperRegions()` 目前为官方 BETA 接口，脚本内应包裹 `try/catch` 避免个别覆铜状态异常阻断后续严格 DRC。
   4. **格式、墓碑与 PDF 魔数陷阱**：`open --path` 仅支持 `.eprj` / `.eprj2` / `.eprj3` / `.elib`（**不含 `.epro2`**）；`.epcb2`/`.esch2` 为追加式事务日志，删除对象写入 `HEADER||null|`，解析必须按 `(type, id)` 取最大 `ticket` 并过滤非铜层 `LINE`；调用 `extract_layout.py` 前须校验本地手册首字节为 `%PDF-`（防官网 WAF 拦截页伪装成 `.pdf`）；内部坐标与 `RULE` 数值实存 **mil**（`1 mil = 0.0254 mm`）。
-  5. **会话清理**：无头 `invoke` 完成后务必执行 `session close --session <id> --destroy` 释放后台进程（不关闭用户手动打开的可见窗口）。
+  5. **会话清理**：无头 `invoke` 完成后务必执行 `session close --session <id> --destroy` 释放后台进程（不关闭用户手动打开的可见窗口）。可见的临时质检窗口也要显式销毁，详见 §3。
 
 ### 2.1 改板写后读回与布线顺序
 
 - 任何写命令（如 `pcb.line.create` 等）返回 ok 后，先 `save` → `doc reload`（必要时 `doc open` + `doc reload`）→ 重新 dump/DRC 再判断；不信任同一事务内的 DRC/layout-lint 结果。CLI 命令串行执行；对象 ID 用回读的完整 `primitiveId`，不截前缀。
 - 定位几何冲突同时检查有网与无网络焊盘（`net=""`）。布线顺序为：先信号（autoroute 可忽略 GND）→ 铺 GND → 逐一补连孤立 GND 焊盘；发现 GND 已铺铜后再拉线造成多处 Clearance 时，整网 rip-up 重排，不反复挪单个过孔。
 - 疑似 autoroute 自交产生的微残差（如 0.23 mil Hole-to-Hole、dist=0 Track-to-Via）如实列为未清零项，不宣称 DRC passed。
+
+## 3. 临时工程与用户现场
+
+- **先查后开**。用 `session list` 核对绝对路径、文档 UUID、sessionId、origin 和 headless，并核对实际桌面窗口。相同标题可能对应多个窗口，同一路径也可能载入不同时刻的板图。登记本次创建的会话和临时目录，分清原有窗口、临时检查和最终展示。能复用就别再开，批量评分和 DRC 默认无头、在独立副本执行。
+- **窗口有明确归属**。交付时只保留请求的最新展示窗口。对自己新建、任务已结束且无待保留修改的临时会话，在 finally 内执行 `lceda-pro session close --session <本次ID> --destroy`，检查返回结果。桥接器 `run_drc_and_repour` 只用于临时检查，显示模式也会清理。最终展示窗口单独管理。
+- **复核桌面**。在嘉立创 EDA 专业版 4.1.140 中，可见 CLI 窗口即使已标记 `closed` 仍可能存在。核对版本支持的 `session close --help`，确认旧会话归属后可对该旧 ID 补做带 `--destroy` 的关闭。对比桌面窗口数量、保留会话、活动文档和文件指纹。不得按同名标题批量关窗、误存旧图覆盖新版、强杀整个应用或销毁用户原有会话。遇到未知来源或未保存修改时先保留并报告。
+- **删除与关窗分开处理**。只回收本次明确可丢弃的临时副本，或用户指定清理的旧版。先确认成品可读且不依赖临时目录，保留正式工程、模型、交付文件、报告与复算输入。同一文件的多个窗口只关旧窗口，不能删除其共用文件。逐个检查解析后的绝对路径、项目身份、活动引用及链接或重解析点。禁止全盘按名称通配删除或套用上次的路径及 ID。旧版优先移入回收站，不清空回收站。回收后核对保留文件校验值与目标清单。只读审查不清理用户已有文件。
