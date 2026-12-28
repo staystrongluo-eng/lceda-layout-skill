@@ -1,6 +1,7 @@
 """Regression tests for PR #34 review hardening."""
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -96,6 +97,24 @@ class TestPr34Safety(unittest.TestCase):
     def test_cli_path_preferred(self):
         with patch("cli_bridge.shutil.which", return_value="/test/lceda-pro"):
             self.assertEqual(cli_bridge.detect_default_cli(), "/test/lceda-pro")
+
+    def test_cli_missing_executable_reports_failure(self):
+        with patch("cli_bridge.subprocess.run", side_effect=FileNotFoundError("not found")):
+            result = cli_bridge.check_cli_health(Path("missing-lceda-pro"))
+        self.assertFalse(result["ok"])
+        self.assertIn("missing-lceda-pro", result["stderr"])
+
+    def test_cli_timeout_reports_failure(self):
+        with patch("cli_bridge.subprocess.run", side_effect=subprocess.TimeoutExpired("lceda-pro", 1)):
+            result = cli_bridge.check_cli_health(Path("lceda-pro"))
+        self.assertFalse(result["ok"])
+
+    def test_cli_nonzero_exit_does_not_pass_even_with_success_json(self):
+        proc = subprocess.CompletedProcess([], 7, b'{"ok":true}', b"failed")
+        with patch("cli_bridge.subprocess.run", return_value=proc):
+            result = cli_bridge.check_cli_health(Path("lceda-pro"))
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["returncode"], 7)
 
     def test_real_board2_gerber_identity_and_counts(self):
         b = epru_reader.parse_epru(BOARD)

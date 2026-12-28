@@ -32,9 +32,15 @@ if (-not (Test-Path $Parent)) {
 if (Test-Path (Join-Path $Dest ".git")) {
     Write-Host "[更新] 检测到已有安装，正在同步最新 main：$Dest" -ForegroundColor Cyan
     git -C $Dest pull --ff-only origin main
+    if ($LASTEXITCODE -ne 0) { throw "Git 更新失败（退出码 $LASTEXITCODE）：$Dest" }
 } else {
     Write-Host "[安装] 正在克隆 lceda-layout-skill 到：$Dest" -ForegroundColor Cyan
     git clone --depth 1 $RepoUrl $Dest
+    if ($LASTEXITCODE -ne 0) { throw "Git 克隆失败（退出码 $LASTEXITCODE）：$Dest" }
+}
+
+if (-not (Test-Path -LiteralPath (Join-Path $Dest "SKILL.md") -PathType Leaf)) {
+    throw "安装不完整：未找到 SKILL.md（$Dest）"
 }
 
 Write-Host ""

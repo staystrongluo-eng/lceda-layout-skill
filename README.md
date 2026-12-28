@@ -9,10 +9,32 @@
 > **外部研究案例收录**：MIT CSAIL 计算设计与制造研究组（CDFG）的公开持续更新综述 [On the Opportunities and Risks of Frontier Models for 3D Modeling, Computational Design and Robotics](https://mit-cdfg.github.io/Survey-AI-for-3D-modeling-Robotics/#:~:text=Six-layer%20motor-driver%20board%20revised) 将本仓库 FOC_LL 六层双路电机驱动板（包括 Board2）列为工业设计与 CAD 案例 **I58**，署名 `staystrongluo-eng`，证据等级为 **Rank 1 · Code**（有公开代码/工程证据，不是竞赛排名）。该收录不代表 MIT CSAIL 对本 Skill 的认证、合作或性能背书。
 >
 > *Research case archive: FOC_LL / Board2 is indexed as case I58 (Rank 1 · Code) in MIT CSAIL CDFG's living survey. This is a research reference, not an endorsement.*
+>
+> **Skill 目录收录 / Directory listing**：已收录于 [Agent Skill Index](https://github.com/heilcheng/awesome-agent-skills#readme)（Development and Testing，[收录提交](https://github.com/heilcheng/awesome-agent-skills/commit/3a41195b9cd07b19ead734bbefc11708bdbd10fc)，2026-12-28）。目录收录不等于安全认证或量产背书。
 
 ## 一句话定位
 
 本仓库是一个面向嘉立创EDA专业版的 **AI 硬件设计规范 Skill**，并已接入**立创EDA官方 `lceda-pro` CLI**：把资深工程师的布板 SOP（器件手册前置提取、2/4/6 层板叠层与分地铺铜范式、四阶段布局布线闭环、反例拦截与 DRC 2 次熔断）编译为 AI 可执行的工程约束、官方 CLI 自动化闭环与原生工程质检工具，解决 AI 画板“只求消飞线、无法直接量产”的问题。
+
+## 快速体验 / Quick start
+
+**English:** Rule-driven PCB layout guidance and read-only auditing for EasyEDA Pro. Python 3 is sufficient for the offline geometry report; native DRC requires a local EasyEDA Pro CLI installation.
+
+无需安装嘉立创 EDA，先从公开工程生成可交互 HTML 审板报告（Python 3；如系统使用 `python3`，请替换下方 `python`）：
+
+```bash
+git clone --depth 1 https://github.com/staystrongluo-eng/lceda-layout-skill.git
+cd lceda-layout-skill
+python tools/visual_report.py --input cases/case2_buck_mcu_4layer/input/AI_HEAD_R7.zip --output work/r7_review.html --save-audit work/r7_audit.json
+```
+
+在浏览器打开 `work/r7_review.html`，切换图层、缩放并定位违规样本。报告只做几何审计，不修改源工程，也不等于官方 DRC 通过。
+
+- [四层 AI HEAD R7](cases/case2_buck_mcu_4layer/)：可编辑工程 + 离线审计 + 归档原生 DRC，无 Gerber。
+- [六层 FOC_LL Board2](cases/case4_foc_board2/)：可编辑工程 + Gerber 一致性复核 + 归档原生 DRC；无公开实板联调。
+- [P4E](cases/case5_bal_car_ctrl_p4e/)：仅工程复核档案，仍有 1 项原生 DRC 间距报错，未放行打样。
+
+当前 `main` 含未发布改进，稳定发布标签仍为 v0.6.0；两者的案例和工具版本可能不同。详见 [未发布变更](CHANGELOG.md#未发布)。
 
 ## 全流程演示视频
 
@@ -283,6 +305,8 @@ P4D 到 P4E 的顶底层窄地铜候选从 52 处降至 12 处。**工程复核�
 
 ## 运行命令
 
+以下 `path/to/...` 为示例路径，执行前请替换为自己的文件。
+
 在 Windows PowerShell 中运行测试时，如遇中文输出解码错误，可先执行 `$env:PYTHONUTF8 = "1"`，让 Python 主进程和子进程统一使用 UTF-8。
 
 运行第 3 步后，查看 `audit.json` 中的 `fanout_review`。例如，支线端点落在一条完整主线的中部时，共端点计数 `t_junction_node_count` 可能为 0，此时应检查 `unsplit_t` 的位置和线段 ID。焊盘侧出、斜出、偏心和过早转角列在 `pad_exits`。这些候选供[逐处看图复核](references/layout_review.md)，不改变原代价分。若 `pads_examined` 为 0，说明没有符合条件的焊盘可供检查。
@@ -294,25 +318,25 @@ P4D 到 P4E 的顶底层窄地铜候选从 52 处降至 12 处。**工程复核�
 ```bash
 # 0. 官方 CLI 自检与无头覆铜+严格 DRC 闭环（需本机安装 lceda-pro 4.1.128+）
 python tools/cli_bridge.py --doctor
-python tools/cli_bridge.py --drc <工程文件路径>.eprj3 --output cli_drc.json
+python tools/cli_bridge.py --drc "path/to/project.eprj3" --output cli_drc.json
 
 # 1. 器件手册前置提取：从官方 PDF 抽取 Layout Guidelines 与毫米级判据
-python tools/extract_layout.py --pdf <官方手册.pdf> --output layout_guide.json
+python tools/extract_layout.py --pdf "path/to/datasheet.pdf" --output layout_guide.json
 
 # 2. P1 读图：解析原生工程为板级图模型 board.json（自动校准 RULE mil/mm 单位陷阱）
-python tools/epru_reader.py --input <工程文件路径> --output board.json
+python tools/epru_reader.py --input "path/to/project.epcb2" --output board.json
 
 # 3. P2 评分：逐图元跑判据与 §5.1 走线代价函数（含 RT-11B 长斜线与 RT-33 穿器件中心检测）
 python tools/route_score.py --board board.json --rules rules/lceda-rules.yaml --output audit.json
 
 # 4. P3 熔断与聚类：DRC 去重聚类 + 连续 2 次未下降熔断回滚
-python tools/drc_triage.py --violations <drc.json> --history 4,4,4 --output triage_report.json
+python tools/drc_triage.py --violations "path/to/drc.json" --history 4,4,4 --output triage_report.json
 
 # 5. P4 交付物一致性闸门：Gerber 与原生工程一致性校验
-python tools/gerber_gate.py --board board.json --gerber <gerber.zip> --output gerber_gate_report.json
+python tools/gerber_gate.py --board board.json --gerber "path/to/gerber.zip" --output gerber_gate_report.json
 
 # 6. 原理图画图规范自动体检（检查 .esch2 图幅、分区框、标题、栅格、线色、端口与属性）
-python skills/lceda-sch-rules/scripts/check_sch_rules.py <工程目录或单张.esch2路径>
+python skills/lceda-sch-rules/scripts/check_sch_rules.py "path/to/schematic.esch2"
 
 # 7. 生成可交互审板报告（输出使用新的独立文件）
 python tools/visual_report.py --input cases/case4_foc_board2/input/FOC_LL_Board2.zip --output work/board2_review.html --save-audit work/board2_audit.json
@@ -320,7 +344,7 @@ python tools/visual_report.py --input cases/case4_foc_board2/input/FOC_LL_Board2
 # 8. 清线候选审查（默认只读，不生成输出工程）
 python tools/auto_cleaner.py --input cases/case4_foc_board2/input/FOC_LL_Board2.zip --output work/candidate.zip --report work/candidates.json
 
-# 9. 运行全部自动化单元测试（44 项）
+# 9. 运行全部自动化单元测试（以实际输出为准）
 python -m unittest discover -s tests -v
 ```
 
