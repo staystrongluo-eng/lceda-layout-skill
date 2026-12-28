@@ -88,13 +88,22 @@ def _run_lceda_cmd(cli_path: Path, cli_args: List[str], timeout_sec: int = 120) 
         quoted_args = " ".join(f'"{a}"' if (" " in a or "{" in a or ";" in a) else a for a in cli_args)
         ps_cmd = (
             f'[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
-            f'& "{cli_str}" {quoted_args} | Out-String'
+            f'& "{cli_str}" {quoted_args} | Out-String; exit $LASTEXITCODE'
         )
         cmd = ["powershell", "-NoProfile", "-Command", ps_cmd]
     else:
         cmd = [cli_str, *cli_args]
 
-    proc = subprocess.run(cmd, capture_output=True, timeout=timeout_sec)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, timeout=timeout_sec)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {
+            "returncode": None,
+            "ok": False,
+            "stdout": "",
+            "stderr": f"CLI 调用失败：{cli_str} ({exc})",
+            "json": None,
+        }
     stdout = proc.stdout.decode("utf-8", errors="replace").strip()
     stderr = proc.stderr.decode("utf-8", errors="replace").strip()
     parsed: Any = None
@@ -103,7 +112,7 @@ def _run_lceda_cmd(cli_path: Path, cli_args: List[str], timeout_sec: int = 120) 
             parsed = json.loads(stdout)
         except json.JSONDecodeError:
             parsed = None
-    ok_flag = bool(isinstance(parsed, dict) and parsed.get("ok") is True)
+    ok_flag = bool(proc.returncode == 0 and isinstance(parsed, dict) and parsed.get("ok") is True)
     return {
         "returncode": proc.returncode,
         "ok": ok_flag,

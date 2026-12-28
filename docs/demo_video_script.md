@@ -24,23 +24,25 @@
 
 ## 复现核心命令（对应视频演示闭环）
 
+以下 path/to/ 路径是示例，请替换为实际文件。直接体验公开工程请参见 [四层 R7](../cases/case2_buck_mcu_4layer/) 和 [六层 Board2](../cases/case4_foc_board2/)。
+
 ```bash
 # 1. 一键安装本 Skill（含 PCB + 原理图双规范）
 npx skills add staystrongluo-eng/lceda-layout-skill
 
 # 2. 官方 CLI 环境自检与无头覆铜 + 严格 DRC
 python tools/cli_bridge.py --doctor
-python tools/cli_bridge.py --drc <工程路径>.eprj3 --output cli_drc.json
+python tools/cli_bridge.py --drc "path/to/project.eprj3" --output cli_drc.json
 
 # 3. 原理图规范体检 + PCB 几何与美学量化评分 + 熔断聚类 + Gerber 一致性闸门
-python skills/lceda-sch-rules/scripts/check_sch_rules.py <Schematic目录或.esch2>
-python tools/epru_reader.py --input <工程路径> --output board.json
+python skills/lceda-sch-rules/scripts/check_sch_rules.py "path/to/schematic.esch2"
+python tools/epru_reader.py --input "path/to/project.epcb2" --output board.json
 python tools/route_score.py --board board.json --rules rules/lceda-rules.yaml --output audit.json
-python tools/drc_triage.py --violations <drc.json> --history 4,4,4 --output triage_report.json
-python tools/gerber_gate.py --board board.json --gerber <gerber.zip> --output gerber_gate_report.json
+python tools/drc_triage.py --violations "path/to/drc.json" --history 4,4,4 --output triage_report.json
+python tools/gerber_gate.py --board board.json --gerber "path/to/gerber.zip" --output gerber_gate_report.json
 ```
 
 ## 验收完成状态
 
-- 对照 [`ACCEPTANCE.md`](../ACCEPTANCE.md)：**A1–A8 全部 8/8 通过（100%）**；41/41 自动化单元测试通过（GitHub Actions CI 持续验证）。
+- 对照 [`ACCEPTANCE.md`](../ACCEPTANCE.md)：**7/8 通过（87.5%），A6 仍未达**。自动化单元测试与公开案例复跑分开验证，当前测试以 [CI 实际结果](https://github.com/staystrongluo-eng/lceda-layout-skill/actions/workflows/ci.yml) 为准。
 - 当前限制：自动清线与 AI 布线结果不替代最终工艺复核，打样前仍建议人工核对回流地孔距离、盘中孔工艺及大电流载流温升。
